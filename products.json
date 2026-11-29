@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "nom": "Produit 1",
+    "prix": "19,90 €",
+    "image": "images/produit1.jpg",
+    "description": "Description du produit 1. Remplace ce texte par la tienne."
+  },
+  {
+    "id": 2,
+    "nom": "Produit 2",
+    "prix": "24,90 €",
+    "image": "images/produit2.jpg",
+    "description": "Description du produit 2. Remplace ce texte par la tienne."
+  },
+  {
+    "id": 3,
+    "nom": "Produit 3",
+    "prix": "34,00 €",
+    "image": "images/produit3.jpg",
+    "description": "Description du produit 3. Remplace ce texte par la tienne."
+  },
+  {
+    "id": 4,
+    "nom": "Produit 4",
+    "prix": "9,90 €",
+    "image": "images/produit4.jpg",
+    "description": "Description du produit 4. Remplace ce texte par la tienne."
+  }
+]

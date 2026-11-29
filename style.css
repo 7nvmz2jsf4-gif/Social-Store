@@ -1,0 +1,53 @@
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #111111);
+  --hint: var(--tg-theme-hint-color, #7a7a7a);
+  --card: var(--tg-theme-secondary-bg-color, #f2f2f5);
+  --accent: var(--tg-theme-button-color, #2481cc);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+h1 { font-size: 24px; margin-bottom: 4px; }
+.sous-titre { color: var(--hint); margin-bottom: 16px; font-size: 15px; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.carte {
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.carte:active { opacity: .7; }
+
+.photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  background: var(--hint);
+  opacity: .9;
+}
+
+.infos { padding: 10px 12px 12px; }
+.nom { font-size: 15px; font-weight: 600; }
+.prix { color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+.detail .photo { border-radius: 14px; margin-bottom: 14px; }
+.detail h1 { margin-bottom: 6px; }
+.detail .prix { font-size: 20px; margin: 0 0 12px; }
+.detail p { line-height: 1.5; }
+
+.vide { color: var(--hint); text-align: center; margin-top: 40px; }
