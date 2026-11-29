@@ -27,11 +27,12 @@
     "image": "images/produit4.jpg",
     "description": "Description du produit 4. Remplace ce texte par la tienne."
   }
-]
+
 {
-    "id": 4,
-    "nom": "Produit 4",
+    "id": 5,
+    "nom": "Produit 5",
     "prix": "9,90 €",
     "image": "images/produit4.jpg",
     "description": "Description du produit 4. Remplace ce texte par la tienne."
   }
+]
