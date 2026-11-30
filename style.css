@@ -168,19 +168,27 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   filter: none;
 }
 
+@font-face {
+  font-family: "Pricedown";
+  src: url("pricedown.otf") format("opentype");
+  font-display: swap;
+}
+
 .titre-gta {
-  font-family: "Titan One", Impact, "Arial Black", sans-serif;
-  font-size: 40px;
+  font-family: "Pricedown", "Titan One", Impact, sans-serif;
+  font-size: min(9.5vw, 42px);
   font-weight: 400;
-  letter-spacing: 1px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   text-transform: none;
   text-align: center;
   margin: 0;
   color: #ffffff;
-  -webkit-text-stroke: 7px #4c1d95;
+  -webkit-text-stroke: 0.17em #4c1d95;
   paint-order: stroke fill;
   text-shadow:
-    4px 0 0 #f472b6, -4px 0 0 #f472b6, 0 4px 0 #f472b6, 0 -4px 0 #f472b6,
-    3px 3px 0 #f472b6, -3px 3px 0 #f472b6, 3px -3px 0 #f472b6, -3px -3px 0 #f472b6,
-    0 0 14px rgba(251, 146, 60, .8);
+    0.1em 0 0 #f472b6, -0.1em 0 0 #f472b6, 0 0.1em 0 #f472b6, 0 -0.1em 0 #f472b6,
+    0.08em 0.08em 0 #f472b6, -0.08em 0.08em 0 #f472b6,
+    0.08em -0.08em 0 #f472b6, -0.08em -0.08em 0 #f472b6,
+    0 0 0.35em rgba(251, 146, 60, .8);
 }
