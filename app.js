@@ -1,6 +1,6 @@
 // ====== RÉGLAGES ======
 const TITRE = "Social Club Store";
-const SOUS_TITRE = "Découvre notre menu , juste a cliquer !";
+const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
 // ======================
@@ -54,13 +54,21 @@ function totalPanier() {
   return panier.reduce((s, l) => s + nombre(l.prix) * l.qte, 0);
 }
 
+// Bouton principal en bas : bouton HTML (style verre) à la place du bouton natif Telegram
+const btnPrincipal = document.createElement("button");
+btnPrincipal.className = "bouton-glass";
+btnPrincipal.addEventListener("click", () => {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  actionPrincipale();
+});
+document.body.appendChild(btnPrincipal);
+
 function bouton(texte) {
-  if (!tg) return;
   if (texte) {
-    tg.MainButton.setText(texte);
-    tg.MainButton.show();
+    btnPrincipal.textContent = texte;
+    btnPrincipal.classList.add("visible");
   } else {
-    tg.MainButton.hide();
+    btnPrincipal.classList.remove("visible");
   }
 }
 
@@ -239,7 +247,6 @@ function actionPrincipale() {
 
 if (tg) {
   tg.BackButton.onClick(afficherListe);
-  tg.MainButton.onClick(actionPrincipale);
 }
 
 // Le logo rétrécit en douceur pendant le scroll (valeur --p de 0 à 1)
