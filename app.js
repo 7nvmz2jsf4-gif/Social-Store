@@ -8,6 +8,9 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
+  tg.setHeaderColor("#000000");
+tg.setBackgroundColor("#000000");
+tg.MainButton.setParams({ color: "#a855f7", text_color: "#ffffff" });
 }
 
 const app = document.getElementById("app");
