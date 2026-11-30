@@ -130,3 +130,13 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   font-size: 18px;
   margin-top: 14px;
 }
+
+  .form { display:flex; flex-direction:column; gap:12px; margin:24px 0; }
+.form input {
+  background:#1c1b2b; color:#fff; border:2px solid transparent;
+  border-radius:16px; padding:16px; font-size:17px; outline:none;
+  width:100%; box-sizing:border-box;
+}
+.form input::placeholder { color:#8a889c; }
+.form input:focus { border-color:#a855f7; }
+
