@@ -75,7 +75,7 @@ function afficherListe() {
   }
 
   app.innerHTML =
-    '<div class="banniere"><img class="logo" src="logo.png" alt="logo"><h1 class="titre-gta">' + esc(TITRE) + '</h1></div><p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
+    '<div class="banniere"><img class="logo" src="logo.jpg.PNG" alt="logo"><h1 class="titre-gta">' + esc(TITRE) + '</h1></div><p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
     '<div class="grille">' +
     produits
       .map(
