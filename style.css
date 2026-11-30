@@ -161,7 +161,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   position: sticky;
   top: 8px;
   z-index: 50;
-  height: 120px;
+  height: 100px;
   margin-bottom: 4px;
   pointer-events: none;
 }
