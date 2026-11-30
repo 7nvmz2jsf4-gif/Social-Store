@@ -2,7 +2,7 @@
   {
     "id": 1,
     "nom": "Produit1Test ",
-    "image": "images/produit1.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 1.",
     "options": [
       { "prix": "20 €", "poids": "000" },
@@ -14,7 +14,7 @@
   {
     "id": 2,
     "nom": "Produit 2",
-    "image": "images/produit2.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 2.",
     "options": [
       { "prix": "20 €", "poids": "50 g" },
@@ -26,7 +26,7 @@
   {
     "id": 3,
     "nom": "Produit 3",
-    "image": "images/produit3.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 3.",
     "options": [
       { "prix": "20 €", "poids": "50 g" },
@@ -38,7 +38,7 @@
   {
     "id": 4,
     "nom": "Produit 4",
-    "image": "images/produit4.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 4.",
     "options": [
       { "prix": "20 €", "poids": "50 g" },
@@ -50,7 +50,7 @@
   {
     "id": 5,
     "nom": "Produit 5",
-    "image": "images/produit5.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 5.",
     "options": [
       { "prix": "20 €", "poids": "50 g" },
@@ -62,7 +62,7 @@
   {
     "id": 6,
     "nom": "Produit 6",
-    "image": "images/produit6.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Description du produit 6.",
     "options": [
       { "prix": "20 €", "poids": "50 g" },
