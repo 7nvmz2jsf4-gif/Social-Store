@@ -6,8 +6,8 @@
   --degrade: linear-gradient(135deg, var(--violet), var(--rose));
 
   /* IMAGE DE FOND : change juste le nom du fichier ici */
-  --fond: url("fond.PNG");
-  --flou: 4px;        /* 0 = net, 10 = très flou */
+  --fond: url("images/fond.jpg");
+  --flou: 6px;        /* 0 = net, 10 = très flou */
   --voile: 0.55;      /* 0 = image claire, 1 = tout noir */
 }
 
@@ -258,3 +258,56 @@ h1 { font-size: 24px; margin-bottom: 4px; }
 
 /* place pour que le bouton ne cache pas le bas de la page */
 body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+/* Onglets à cocher + choix de l'heure (panier) */
+.coches { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.coche { position: relative; cursor: pointer; }
+.coche input { position: absolute; opacity: 0; pointer-events: none; }
+.coche span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #1c1b2b;
+  color: #ffffff;
+  font-size: 16px;
+  border: 2px solid transparent;
+}
+.coche span::before {
+  content: "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid #8a889c;
+  font-size: 12px;
+  line-height: 1;
+}
+.coche input:checked + span {
+  border-color: #a855f7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+}
+.coche input:checked + span::before {
+  content: "✓";
+  background: #a855f7;
+  border-color: #a855f7;
+}
+.champ-heure {
+  display: none;
+  width: 100%;
+  margin: 0 0 14px;
+  background: #1c1b2b;
+  color: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 16px;
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.champ-heure:focus { border-color: #a855f7; }
