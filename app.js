@@ -2,6 +2,7 @@
 const TITRE = "Social Club Store";
 const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
+const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
 // ======================
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -9,8 +10,8 @@ if (tg) {
   tg.ready();
   tg.expand();
   tg.setHeaderColor("#000000");
-tg.setBackgroundColor("#000000");
-tg.MainButton.setParams({ color: "#a855f7", text_color: "#ffffff" });
+  tg.setBackgroundColor("#000000");
+  tg.MainButton.setParams({ color: "#a855f7", text_color: "#ffffff" });
 }
 
 const app = document.getElementById("app");
@@ -75,7 +76,11 @@ function afficherListe() {
   }
 
   app.innerHTML =
-    '<div class="banniere"><img class="logo" src="logo.jpg.PNG" alt="logo"><h1 class="titre-gta">' + esc(TITRE) + '</h1></div><p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
+    '<div class="banniere">' +
+    '<img class="logo" src="' + LOGO + '" alt="logo" style="width:170px;height:170px;max-width:100%;object-fit:contain;display:block;margin:0 auto 10px;">' +
+    '<h1 class="titre-gta">' + esc(TITRE) + "</h1>" +
+    "</div>" +
+    '<p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
     '<div class="grille">' +
     produits
       .map(
