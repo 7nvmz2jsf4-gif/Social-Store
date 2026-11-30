@@ -184,11 +184,12 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   text-align: center;
   margin: 0;
   color: #ffffff;
-  -webkit-text-stroke: 0.17em #4c1d95;
+  /* contour noir simple */
+  -webkit-text-stroke: 0.2em #000000;
   paint-order: stroke fill;
+  /* néon rose : fin et net près des lettres, léger plus loin */
   text-shadow:
-    0.1em 0 0 #f472b6, -0.1em 0 0 #f472b6, 0 0.1em 0 #f472b6, 0 -0.1em 0 #f472b6,
-    0.08em 0.08em 0 #f472b6, -0.08em 0.08em 0 #f472b6,
-    0.08em -0.08em 0 #f472b6, -0.08em -0.08em 0 #f472b6,
-    0 0 0.35em rgba(251, 146, 60, .8);
+    0 0 0.1em #ff4fb8,
+    0 0 0.3em rgba(255, 60, 170, 0.7),
+    0 0 0.7em rgba(236, 72, 153, 0.4);
 }
