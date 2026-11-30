@@ -2,43 +2,73 @@
   {
     "id": 1,
     "nom": "Produit 1",
-    "prix": "19,90 €",
     "image": "images/produit1.jpg",
-    "description": "Description du produit 1."
+    "description": "Description du produit 1.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   },
   {
     "id": 2,
     "nom": "Produit 2",
-    "prix": "24,90 €",
     "image": "images/produit2.jpg",
-    "description": "Description du produit 2."
+    "description": "Description du produit 2.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   },
   {
     "id": 3,
     "nom": "Produit 3",
-    "prix": "34,00 €",
     "image": "images/produit3.jpg",
-    "description": "Description du produit 3."
+    "description": "Description du produit 3.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   },
   {
     "id": 4,
     "nom": "Produit 4",
-    "prix": "9,90 €",
     "image": "images/produit4.jpg",
-    "description": "Description du produit 4."
+    "description": "Description du produit 4.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   },
   {
     "id": 5,
     "nom": "Produit 5",
-    "prix": "14,90 €",
     "image": "images/produit5.jpg",
-    "description": "Description du produit 5."
+    "description": "Description du produit 5.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   },
   {
     "id": 6,
     "nom": "Produit 6",
-    "prix": "29,90 €",
     "image": "images/produit6.jpg",
-    "description": "Description du produit 6."
+    "description": "Description du produit 6.",
+    "options": [
+      { "prix": "20 €", "poids": "50 g" },
+      { "prix": "30 €", "poids": "100 g" },
+      { "prix": "50 €", "poids": "250 g" },
+      { "prix": "90 €", "poids": "500 g" }
+    ]
   }
 ]
