@@ -1,6 +1,6 @@
 // ====== RÉGLAGES ======
-const TITRE = "Ma boutique";
-const SOUS_TITRE = "Touche un produit pour voir le détail";
+const TITRE = "Social Club Store";
+const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 // ======================
 
