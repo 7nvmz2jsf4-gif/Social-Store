@@ -52,7 +52,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
 
 .vide { color: var(--hint); text-align: center; margin-top: 40px; }
 
-
+/* Options (prix + poids) */
 .options {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -77,3 +77,34 @@ h1 { font-size: 24px; margin-bottom: 4px; }
 .option.actif { border-color: var(--accent); }
 .o-prix { font-weight: 600; font-size: 15px; }
 .o-poids { font-size: 11px; color: var(--hint); }
+
+/* Panier */
+.ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.l-poids { color: var(--hint); font-size: 13px; margin-top: 2px; }
+
+.qte { display: flex; align-items: center; gap: 12px; }
+.qte button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 18px;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 18px;
+  margin-top: 14px;
+}
