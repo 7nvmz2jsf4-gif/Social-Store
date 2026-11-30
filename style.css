@@ -7,7 +7,7 @@
 
   /* IMAGE DE FOND : change juste le nom du fichier ici */
   --fond: url("fond.PNG");
-  --flou: 6px;        /* 0 = net, 10 = très flou */
+  --flou: 4px;        /* 0 = net, 10 = très flou */
   --voile: 0.55;      /* 0 = image claire, 1 = tout noir */
 }
 
