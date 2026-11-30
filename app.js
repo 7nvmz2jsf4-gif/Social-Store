@@ -1,5 +1,5 @@
 // ====== RÉGLAGES ======
-const TITRE = "Social club Store";
+const TITRE = "Ma boutique";
 const SOUS_TITRE = "Touche un produit pour voir le détail";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 // ======================
@@ -19,8 +19,13 @@ let choix = 0;
 
 function esc(texte) {
   const d = document.createElement("div");
-  d.textContent = texte;
+  d.textContent = texte == null ? "" : texte;
   return d.innerHTML;
+}
+
+function optionsDe(p) {
+  if (Array.isArray(p.options) && p.options.length) return p.options;
+  return [{ prix: p.prix || "", poids: "" }];
 }
 
 function nombre(prix) {
@@ -29,8 +34,10 @@ function nombre(prix) {
 
 function euros(n) {
   return (
-    n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) +
-    " €"
+    n.toLocaleString("fr-FR", {
+      minimumFractionDigits: n % 1 ? 2 : 0,
+      maximumFractionDigits: 2,
+    }) + " €"
   );
 }
 
@@ -64,7 +71,7 @@ function afficherListe() {
   }
 
   app.innerHTML =
-    `<h1>${esc(TITRE)}</h1><p class="sous-titre">${esc(SOUS_TITRE)}</p>` +
+    "<h1>" + esc(TITRE) + '</h1><p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
     '<div class="grille">' +
     produits
       .map(
@@ -73,7 +80,7 @@ function afficherListe() {
         <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
         <div class="infos">
           <div class="nom">${esc(p.nom)}</div>
-          <div class="prix">dès ${esc(p.options[0].prix)}</div>
+          <div class="prix">dès ${esc(optionsDe(p)[0].prix)}</div>
         </div>
       </div>`
       )
@@ -88,6 +95,7 @@ function afficherListe() {
 function afficherDetail(id) {
   const p = produits.find((x) => x.id === id);
   if (!p) return;
+  const opts = optionsDe(p);
   vue = "detail";
   produitCourant = p;
   choix = 0;
@@ -97,9 +105,9 @@ function afficherDetail(id) {
     <div class="detail">
       <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}">
       <h1>${esc(p.nom)}</h1>
-      <div class="prix" id="prix-choisi">${esc(p.options[0].prix)}</div>
+      <div class="prix" id="prix-choisi">${esc(opts[0].prix)}</div>
       <div class="options">
-        ${p.options
+        ${opts
           .map(
             (o, i) => `
           <button class="option${i === 0 ? " actif" : ""}" data-i="${i}">
@@ -117,7 +125,7 @@ function afficherDetail(id) {
       app.querySelectorAll(".option").forEach((x) => x.classList.remove("actif"));
       b.classList.add("actif");
       choix = Number(b.dataset.i);
-      document.getElementById("prix-choisi").textContent = p.options[choix].prix;
+      document.getElementById("prix-choisi").textContent = opts[choix].prix;
     });
   });
 
@@ -127,7 +135,7 @@ function afficherDetail(id) {
 
 function ajouterAuPanier() {
   const p = produitCourant;
-  const o = p.options[choix];
+  const o = optionsDe(p)[choix];
   const ligne = panier.find((l) => l.id === p.id && l.poids === o.poids);
   if (ligne) ligne.qte++;
   else panier.push({ id: p.id, nom: p.nom, prix: o.prix, poids: o.poids, qte: 1 });
@@ -164,7 +172,7 @@ function afficherPanier(maj) {
       </div>`
       )
       .join("") +
-    `<div class="total"><span>Total</span><span>${euros(totalPanier())}</span></div>`;
+    '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>";
 
   app.querySelectorAll(".qte button").forEach((b) => {
     b.addEventListener("click", () => {
@@ -212,6 +220,9 @@ fetch("products.json")
     produits = data;
     afficherListe();
   })
-  .catch(() => {
-    app.innerHTML = '<p class="vide">Impossible de charger les produits.</p>';
+  .catch((e) => {
+    app.innerHTML =
+      '<p class="vide">Impossible de charger les produits.<br><small>' +
+      esc(e && e.message) +
+      "</small></p>";
   });
