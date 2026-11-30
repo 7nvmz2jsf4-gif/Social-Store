@@ -155,17 +155,39 @@ h1 { font-size: 24px; margin-bottom: 4px; }
 .form input::placeholder { color: #8a889c; }
 .form input:focus { border-color: #a855f7; }
 
-/* Bannière : logo + titre style GTA */
-.banniere { text-align: center; padding: 8px 0 22px; }
-
-.logo {
-  width: 170px;
-  height: 170px;
-  max-width: 100%;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 10px;
-  filter: none;
+/* Logo : grand en haut, rétrécit en douceur dans une barre arrondie au scroll */
+.pilule {
+  --p: 0;
+  position: sticky;
+  top: 8px;
+  z-index: 50;
+  height: 120px;
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+.pilule .fond {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(120px - 72px * var(--p));
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  opacity: var(--p);
+}
+.pilule img {
+  position: absolute;
+  top: calc(4px * var(--p));
+  left: 50%;
+  height: 120px;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%) scale(calc(1 - 0.667 * var(--p)));
+  transform-origin: top center;
+  will-change: transform;
 }
 
 @font-face {
@@ -182,7 +204,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   white-space: nowrap;
   text-transform: none;
   text-align: center;
-  margin: 0;
+  margin: 6px 0 18px;
   color: #ffffff;
   /* contour noir simple */
   -webkit-text-stroke: 0.2em #000000;
@@ -190,6 +212,6 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   /* néon rose : fin et net près des lettres, léger plus loin */
   text-shadow:
     0 0 0.1em #ff4fb8,
-    0 0 0.3em rgba(255, 60, 170, 0.5),
-    0 0 0.7em rgba(236, 72, 153, 0.25);
+    0 0 0.3em rgba(255, 60, 170, 0.7),
+    0 0 0.7em rgba(236, 72, 153, 0.4);
 }
