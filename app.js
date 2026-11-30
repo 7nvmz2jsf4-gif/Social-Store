@@ -220,7 +220,7 @@ function envoyerCommande() {
     lignes.join("\n") +
     "\nTotal : " +
     euros(totalPanier()) +
-    "\n\nVille : " + infos.ville.trim() +
+    "\n\nAdresse : " + infos.Adresse.trim() +
     "\nDépartement : " + infos.dept.trim() +
     "\nTéléphone : " + infos.tel.trim();
   const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
