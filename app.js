@@ -178,7 +178,7 @@ function afficherPanier(maj) {
       .join("") +
     '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>" +
     `<div class="form">
-  <input id="ville" type="text" placeholder="Ville" autocomplete="address-level2">
+  <input id="ville" type="text" placeholder="Adresse" autocomplete="street-address">
   <input id="dept" type="text" placeholder="Département" inputmode="numeric">
   <input id="tel" type="tel" placeholder="Numéro de téléphone" autocomplete="tel">
 </div>`;
@@ -206,7 +206,7 @@ function afficherPanier(maj) {
 
 function envoyerCommande() {
   if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) {
-    const msg = "Merci de remplir ta ville, ton département et ton numéro de téléphone.";
+    const msg = "Merci de remplir ton adresse, ton département et ton numéro de téléphone.";
     if (tg && tg.showAlert) tg.showAlert(msg);
     else alert(msg);
     return;
@@ -220,7 +220,7 @@ function envoyerCommande() {
     lignes.join("\n") +
     "\nTotal : " +
     euros(totalPanier()) +
-    "\n\nAdresse : " + infos.Adresse.trim() +
+    "\n\nAdresse : " + infos.ville.trim() +
     "\nDépartement : " + infos.dept.trim() +
     "\nTéléphone : " + infos.tel.trim();
   const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
