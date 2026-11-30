@@ -19,6 +19,7 @@ let panier = []; // { id, nom, prix, poids, qte }
 let vue = "liste";
 let produitCourant = null;
 let choix = 0;
+let infos = { ville: "", dept: "", tel: "" };
 
 function esc(texte) {
   const d = document.createElement("div");
@@ -175,7 +176,18 @@ function afficherPanier(maj) {
       </div>`
       )
       .join("") +
-    '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>";
+    '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>" +
+    `<div class="form">
+  <input id="ville" type="text" placeholder="Ville" autocomplete="address-level2">
+  <input id="dept" type="text" placeholder="Département" inputmode="numeric">
+  <input id="tel" type="tel" placeholder="Numéro de téléphone" autocomplete="tel">
+</div>`;
+
+  ["ville", "dept", "tel"].forEach((k) => {
+    const champ = document.getElementById(k);
+    champ.value = infos[k];
+    champ.addEventListener("input", () => { infos[k] = champ.value; });
+  });
 
   app.querySelectorAll(".qte button").forEach((b) => {
     b.addEventListener("click", () => {
@@ -193,6 +205,13 @@ function afficherPanier(maj) {
 }
 
 function envoyerCommande() {
+  if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) {
+    const msg = "Merci de remplir ta ville, ton département et ton numéro de téléphone.";
+    if (tg && tg.showAlert) tg.showAlert(msg);
+    else alert(msg);
+    return;
+  }
+
   const lignes = panier.map(
     (l) => "- " + l.qte + " x " + l.nom + " (" + l.poids + ") : " + euros(nombre(l.prix) * l.qte)
   );
@@ -200,7 +219,10 @@ function envoyerCommande() {
     "Bonjour, je souhaite commander :\n" +
     lignes.join("\n") +
     "\nTotal : " +
-    euros(totalPanier());
+    euros(totalPanier()) +
+    "\n\nVille : " + infos.ville.trim() +
+    "\nDépartement : " + infos.dept.trim() +
+    "\nTéléphone : " + infos.tel.trim();
   const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
   if (tg) tg.openTelegramLink(lien);
   else window.open(lien, "_blank");
