@@ -20,7 +20,7 @@ let panier = []; // { id, nom, prix, poids, qte }
 let vue = "liste";
 let produitCourant = null;
 let choix = 0;
-let infos = { ville: "", dept: "", tel: "" };
+let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false };
 
 function esc(texte) {
   const d = document.createElement("div");
@@ -70,6 +70,36 @@ function bouton(texte) {
   } else {
     btnPrincipal.classList.remove("visible");
   }
+}
+
+function alerte(msg) {
+  if (tg && tg.showAlert) tg.showAlert(msg);
+  else alert(msg);
+}
+
+// Créneaux de 15 min, uniquement dans le futur et sur la journée en cours
+function creneaux() {
+  const now = new Date();
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0);
+  t.setMinutes(Math.floor(t.getMinutes() / 15) * 15 + 15);
+  const liste = [];
+  while (t.getDate() === now.getDate()) {
+    liste.push(String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"));
+    t.setMinutes(t.getMinutes() + 15);
+  }
+  return liste;
+}
+
+function optionsHeure() {
+  const liste = creneaux();
+  if (!liste.includes(infos.heure)) infos.heure = "";
+  if (liste.length === 0) return '<option value="">Plus de créneau aujourd\'hui</option>';
+  return (
+    '<option value="">Choisis une heure</option>' +
+    liste
+      .map((h) => '<option value="' + h + '"' + (h === infos.heure ? " selected" : "") + ">" + h.replace(":", "h") + "</option>")
+      .join("")
+  );
 }
 
 function afficherListe() {
@@ -192,13 +222,31 @@ function afficherPanier(maj) {
   <input id="ville" type="text" placeholder="Adresse" autocomplete="street-address">
   <input id="dept" type="text" placeholder="Département" inputmode="numeric">
   <input id="tel" type="tel" placeholder="Numéro de téléphone" autocomplete="tel">
-</div>`;
+</div>
+<div class="coches">
+  <label class="coche"><input type="checkbox" id="heure-on"><span>Heure précise</span></label>
+  <label class="coche"><input type="checkbox" id="sur-place"><span>Sur place</span></label>
+</div>
+<select id="heure" class="champ-heure">${optionsHeure()}</select>`;
 
   ["ville", "dept", "tel"].forEach((k) => {
     const champ = document.getElementById(k);
     champ.value = infos[k];
     champ.addEventListener("input", () => { infos[k] = champ.value; });
   });
+
+  const cHeure = document.getElementById("heure-on");
+  const cPlace = document.getElementById("sur-place");
+  const selHeure = document.getElementById("heure");
+  cHeure.checked = infos.heureOn;
+  cPlace.checked = infos.surPlace;
+  selHeure.style.display = infos.heureOn ? "block" : "none";
+  cHeure.addEventListener("change", () => {
+    infos.heureOn = cHeure.checked;
+    selHeure.style.display = infos.heureOn ? "block" : "none";
+  });
+  cPlace.addEventListener("change", () => { infos.surPlace = cPlace.checked; });
+  selHeure.addEventListener("change", () => { infos.heure = selHeure.value; });
 
   app.querySelectorAll(".qte button").forEach((b) => {
     b.addEventListener("click", () => {
@@ -223,6 +271,19 @@ function envoyerCommande() {
     return;
   }
 
+  if (infos.heureOn) {
+    if (!infos.heure) {
+      alerte("Choisis une heure ou décoche « Heure précise ».");
+      return;
+    }
+    if (!creneaux().includes(infos.heure)) {
+      alerte("Cette heure est déjà passée, choisis-en une autre.");
+      infos.heure = "";
+      afficherPanier(true);
+      return;
+    }
+  }
+
   const lignes = panier.map(
     (l) => "- " + l.qte + " x " + l.nom + " (" + l.poids + ") : " + euros(nombre(l.prix) * l.qte)
   );
@@ -233,7 +294,9 @@ function envoyerCommande() {
     euros(totalPanier()) +
     "\n\nAdresse : " + infos.ville.trim() +
     "\nDépartement : " + infos.dept.trim() +
-    "\nTéléphone : " + infos.tel.trim();
+    "\nTéléphone : " + infos.tel.trim() +
+    (infos.heureOn ? "\nHeure : " + infos.heure.replace(":", "h") : "") +
+    (infos.surPlace ? "\nSur place : oui" : "");
   const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
   if (tg) tg.openTelegramLink(lien);
   else window.open(lien, "_blank");
