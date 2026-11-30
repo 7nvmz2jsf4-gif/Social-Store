@@ -1,18 +1,37 @@
 :root {
-  --bg: var(--tg-theme-bg-color, #ffffff);
-  --text: var(--tg-theme-text-color, #111111);
-  --hint: var(--tg-theme-hint-color, #7a7a7a);
-  --card: var(--tg-theme-secondary-bg-color, #f2f2f5);
-  --accent: var(--tg-theme-button-color, #2481cc);
+  --text: #ffffff;
+  --hint: #a8a3b5;
+  --violet: #a855f7;
+  --rose: #ec4899;
+  --degrade: linear-gradient(135deg, var(--violet), var(--rose));
+
+  /* IMAGE DE FOND : change juste le nom du fichier ici */
+  --fond: url("images/fond.jpg");
+  --flou: 6px;        /* 0 = net, 10 = très flou */
+  --voile: 0.55;      /* 0 = image claire, 1 = tout noir */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { background: #000; }
+
 body {
-  background: var(--bg);
   color: var(--text);
   font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Fond flouté */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20px;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0, 0, 0, var(--voile)), rgba(0, 0, 0, var(--voile))),
+    var(--fond) center / cover no-repeat,
+    #000;
+  filter: blur(var(--flou));
 }
 
 h1 { font-size: 24px; margin-bottom: 4px; }
@@ -24,8 +43,15 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   gap: 12px;
 }
 
+/* Contour dégradé violet/rose + fond noir */
+.carte,
+.option,
+.ligne {
+  background: linear-gradient(#000, #000) padding-box, var(--degrade) border-box;
+  border: 2px solid transparent;
+}
+
 .carte {
-  background: var(--card);
   border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
@@ -37,13 +63,12 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
-  background: var(--hint);
-  opacity: .9;
+  background: #1a1a1a;
 }
 
 .infos { padding: 10px 12px 12px; }
 .nom { font-size: 15px; font-weight: 600; }
-.prix { color: var(--accent); font-weight: 600; margin-top: 4px; }
+.prix { color: #f472b6; font-weight: 600; margin-top: 4px; }
 
 .detail .photo { border-radius: 14px; margin-bottom: 14px; }
 .detail h1 { margin-bottom: 6px; }
@@ -61,9 +86,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
 }
 
 .option {
-  background: var(--card);
   color: var(--text);
-  border: 2px solid transparent;
   border-radius: 10px;
   padding: 10px 4px;
   font: inherit;
@@ -74,7 +97,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   cursor: pointer;
 }
 
-.option.actif { border-color: var(--accent); }
+.option.actif { box-shadow: 0 0 12px rgba(236, 72, 153, .7); }
 .o-prix { font-weight: 600; font-size: 15px; }
 .o-poids { font-size: 11px; color: var(--hint); }
 
@@ -83,7 +106,6 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--card);
   border-radius: 12px;
   padding: 12px;
   margin-bottom: 8px;
@@ -96,7 +118,7 @@ h1 { font-size: 24px; margin-bottom: 4px; }
   height: 32px;
   border: none;
   border-radius: 8px;
-  background: var(--bg);
+  background: #1f1b2e;
   color: var(--text);
   font-size: 18px;
 }
