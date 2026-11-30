@@ -76,10 +76,8 @@ function afficherListe() {
   }
 
   app.innerHTML =
-    '<div class="banniere">' +
-    '<img class="logo" src="' + LOGO + '" alt="logo" style="width:170px;height:170px;max-width:100%;object-fit:contain;display:block;margin:0 auto 10px;">' +
+    '<div class="pilule" id="pilule"><div class="fond"></div><img src="' + LOGO + '" alt="logo"></div>' +
     '<h1 class="titre-gta">' + esc(TITRE) + "</h1>" +
-    "</div>" +
     '<p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
     '<div class="grille">' +
     produits
@@ -243,6 +241,22 @@ if (tg) {
   tg.BackButton.onClick(afficherListe);
   tg.MainButton.onClick(actionPrincipale);
 }
+
+// Le logo rétrécit en douceur pendant le scroll (valeur --p de 0 à 1)
+let rafEnCours = false;
+window.addEventListener(
+  "scroll",
+  () => {
+    if (rafEnCours) return;
+    rafEnCours = true;
+    requestAnimationFrame(() => {
+      rafEnCours = false;
+      const el = document.getElementById("pilule");
+      if (el) el.style.setProperty("--p", Math.min(Math.max(window.scrollY / 110, 0), 1));
+    });
+  },
+  { passive: true }
+);
 
 fetch("products.json")
   .then((r) => r.json())
