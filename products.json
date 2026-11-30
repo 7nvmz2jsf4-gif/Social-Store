@@ -1,14 +1,14 @@
 [
   {
     "id": 1,
-    "nom": "Produit 1",
+    "nom": "Le Special ",
     "image": "images/produit1.jpg",
     "description": "Description du produit 1.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      { "prix": "20 €", "poids": "1,5g" },
+      { "prix": "30 €", "poids": "4.0 g" },
+      { "prix": "50 €", "poids": "6.0 g" },
+      { "prix": "100 €", "poids": "9,5g" }
     ]
   },
   {
