@@ -1,14 +1,14 @@
 [
   {
     "id": 1,
-    "nom": "Le Special ",
+    "nom": "Produit1Test ",
     "image": "images/produit1.jpg",
     "description": "Description du produit 1.",
     "options": [
-      { "prix": "20 €", "poids": "1,5g" },
-      { "prix": "30 €", "poids": "4.0 g" },
-      { "prix": "50 €", "poids": "6.0 g" },
-      { "prix": "100 €", "poids": "9,5g" }
+      { "prix": "20 €", "poids": "000" },
+      { "prix": "30 €", "poids": "000" },
+      { "prix": "50 €", "poids": "111" },
+      { "prix": "100 €", "poids": "111" }
     ]
   },
   {
