@@ -1,6 +1,6 @@
 // ====== RÉGLAGES ======
-const TITRE = "Social Club Store";
-const SOUS_TITRE = "Clique pour Découvrir";
+const TITRE = "Ma boutique";
+const SOUS_TITRE = "Touche un produit pour voir le détail";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 // ======================
 
@@ -12,6 +12,10 @@ if (tg) {
 
 const app = document.getElementById("app");
 let produits = [];
+let panier = []; // { id, nom, prix, poids, qte }
+let vue = "liste";
+let produitCourant = null;
+let choix = 0;
 
 function esc(texte) {
   const d = document.createElement("div");
@@ -19,11 +23,39 @@ function esc(texte) {
   return d.innerHTML;
 }
 
-function afficherListe() {
-  if (tg) {
-    tg.BackButton.hide();
+function nombre(prix) {
+  return parseFloat(String(prix).replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
+}
+
+function euros(n) {
+  return (
+    n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) +
+    " €"
+  );
+}
+
+function nbArticles() {
+  return panier.reduce((s, l) => s + l.qte, 0);
+}
+
+function totalPanier() {
+  return panier.reduce((s, l) => s + nombre(l.prix) * l.qte, 0);
+}
+
+function bouton(texte) {
+  if (!tg) return;
+  if (texte) {
+    tg.MainButton.setText(texte);
+    tg.MainButton.show();
+  } else {
     tg.MainButton.hide();
   }
+}
+
+function afficherListe() {
+  vue = "liste";
+  if (tg) tg.BackButton.hide();
+  bouton(panier.length ? "Voir le panier (" + nbArticles() + ")" : null);
   window.scrollTo(0, 0);
 
   if (produits.length === 0) {
@@ -41,7 +73,7 @@ function afficherListe() {
         <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
         <div class="infos">
           <div class="nom">${esc(p.nom)}</div>
-          <div class="prix">${esc(p.prix)}</div>
+          <div class="prix">dès ${esc(p.options[0].prix)}</div>
         </div>
       </div>`
       )
@@ -56,32 +88,122 @@ function afficherListe() {
 function afficherDetail(id) {
   const p = produits.find((x) => x.id === id);
   if (!p) return;
+  vue = "detail";
+  produitCourant = p;
+  choix = 0;
   window.scrollTo(0, 0);
 
   app.innerHTML = `
     <div class="detail">
       <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}">
       <h1>${esc(p.nom)}</h1>
-      <div class="prix">${esc(p.prix)}</div>
+      <div class="prix" id="prix-choisi">${esc(p.options[0].prix)}</div>
+      <div class="options">
+        ${p.options
+          .map(
+            (o, i) => `
+          <button class="option${i === 0 ? " actif" : ""}" data-i="${i}">
+            <span class="o-prix">${esc(o.prix)}</span>
+            <span class="o-poids">${esc(o.poids)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>
       <p>${esc(p.description)}</p>
     </div>`;
 
-  if (tg) {
-    tg.BackButton.show();
-    tg.MainButton.setText("Contacter le vendeur");
-    tg.MainButton.show();
-  }
+  app.querySelectorAll(".option").forEach((b) => {
+    b.addEventListener("click", () => {
+      app.querySelectorAll(".option").forEach((x) => x.classList.remove("actif"));
+      b.classList.add("actif");
+      choix = Number(b.dataset.i);
+      document.getElementById("prix-choisi").textContent = p.options[choix].prix;
+    });
+  });
+
+  if (tg) tg.BackButton.show();
+  bouton("Ajouter au panier");
 }
 
-function contacter() {
-  const lien = "https://t.me/social04sav";
+function ajouterAuPanier() {
+  const p = produitCourant;
+  const o = p.options[choix];
+  const ligne = panier.find((l) => l.id === p.id && l.poids === o.poids);
+  if (ligne) ligne.qte++;
+  else panier.push({ id: p.id, nom: p.nom, prix: o.prix, poids: o.poids, qte: 1 });
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  afficherListe();
+}
+
+function afficherPanier(maj) {
+  vue = "panier";
+  if (tg) tg.BackButton.show();
+  if (!maj) window.scrollTo(0, 0);
+
+  if (panier.length === 0) {
+    bouton(null);
+    app.innerHTML = '<h1>Panier</h1><p class="vide">Ton panier est vide.</p>';
+    return;
+  }
+
+  app.innerHTML =
+    "<h1>Panier</h1>" +
+    panier
+      .map(
+        (l, i) => `
+      <div class="ligne">
+        <div>
+          <div class="nom">${esc(l.nom)}</div>
+          <div class="l-poids">${esc(l.poids)} · ${esc(l.prix)}</div>
+        </div>
+        <div class="qte">
+          <button data-a="moins" data-i="${i}">−</button>
+          <span>${l.qte}</span>
+          <button data-a="plus" data-i="${i}">+</button>
+        </div>
+      </div>`
+      )
+      .join("") +
+    `<div class="total"><span>Total</span><span>${euros(totalPanier())}</span></div>`;
+
+  app.querySelectorAll(".qte button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const i = Number(b.dataset.i);
+      if (b.dataset.a === "plus") panier[i].qte++;
+      else {
+        panier[i].qte--;
+        if (panier[i].qte <= 0) panier.splice(i, 1);
+      }
+      afficherPanier(true);
+    });
+  });
+
+  bouton("Envoyer ma commande");
+}
+
+function envoyerCommande() {
+  const lignes = panier.map(
+    (l) => "- " + l.qte + " x " + l.nom + " (" + l.poids + ") : " + euros(nombre(l.prix) * l.qte)
+  );
+  const texte =
+    "Bonjour, je souhaite commander :\n" +
+    lignes.join("\n") +
+    "\nTotal : " +
+    euros(totalPanier());
+  const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
   if (tg) tg.openTelegramLink(lien);
   else window.open(lien, "_blank");
 }
 
+function actionPrincipale() {
+  if (vue === "liste") afficherPanier(false);
+  else if (vue === "detail") ajouterAuPanier();
+  else if (vue === "panier") envoyerCommande();
+}
+
 if (tg) {
   tg.BackButton.onClick(afficherListe);
-  tg.MainButton.onClick(contacter);
+  tg.MainButton.onClick(actionPrincipale);
 }
 
 fetch("products.json")
@@ -92,4 +214,5 @@ fetch("products.json")
   })
   .catch(() => {
     app.innerHTML = '<p class="vide">Impossible de charger les produits.</p>';
+  });;
   });
