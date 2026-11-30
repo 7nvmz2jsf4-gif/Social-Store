@@ -1,6 +1,6 @@
 // ====== RÉGLAGES ======
-const TITRE = "Social Club Store";
-const SOUS_TITRE = "Clique et découvre la douceur qui t'es reservé";
+const TITRE = "Social club Store";
+const SOUS_TITRE = "Touche un produit pour voir le détail";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 // ======================
 
@@ -214,5 +214,4 @@ fetch("products.json")
   })
   .catch(() => {
     app.innerHTML = '<p class="vide">Impossible de charger les produits.</p>';
-  });;
   });
