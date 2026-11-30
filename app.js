@@ -1,7 +1,7 @@
 // ====== RÉGLAGES ======
-const TITRE = "Ma boutique";
-const SOUS_TITRE = "Touche un produit pour voir le détail";
-const PSEUDO_TELEGRAM = "ton_pseudo"; // sans le @
+const TITRE = "Social Club Store";
+const SOUS_TITRE = "Clique pour Découvrir";
+const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 // ======================
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -74,7 +74,7 @@ function afficherDetail(id) {
 }
 
 function contacter() {
-  const lien = "https://t.me/" + PSEUDO_TELEGRAM;
+  const lien = "https://t.me/social04sav";
   if (tg) tg.openTelegramLink(lien);
   else window.open(lien, "_blank");
 }
