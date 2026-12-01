@@ -77,15 +77,14 @@ function alerte(msg) {
   else alert(msg);
 }
 
-// Créneaux de 15 min, uniquement dans le futur et sur la journée en cours
+// Créneaux heure par heure, uniquement dans le futur et sur la journée en cours
 function creneaux() {
   const now = new Date();
-  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0);
-  t.setMinutes(Math.floor(t.getMinutes() / 15) * 15 + 15);
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 0, 0);
   const liste = [];
   while (t.getDate() === now.getDate()) {
-    liste.push(String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"));
-    t.setMinutes(t.getMinutes() + 15);
+    liste.push(String(t.getHours()).padStart(2, "0") + ":00");
+    t.setHours(t.getHours() + 1);
   }
   return liste;
 }
