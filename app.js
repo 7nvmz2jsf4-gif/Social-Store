@@ -1,7 +1,8 @@
 // ====== RÉGLAGES ======
 const TITRE = "Social Club Store";
-const SOUS_TITRE = "Clique sur un produit en découvrir plus";
+const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
+const MIN_LIVRAISON = 50; // € minimum pour avoir accès à la livraison
 const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
 // ======================
 
@@ -20,7 +21,7 @@ let panier = []; // { id, nom, prix, poids, qte }
 let vue = "liste";
 let produitCourant = null;
 let choix = 0;
-let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false };
+let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false, autoPlace: false };
 
 function esc(texte) {
   const d = document.createElement("div");
@@ -75,6 +76,11 @@ function bouton(texte) {
 function alerte(msg) {
   if (tg && tg.showAlert) tg.showAlert(msg);
   else alert(msg);
+}
+
+function noteLivraison() {
+  if (totalPanier() >= MIN_LIVRAISON) return "";
+  return '<p class="note-liv">Total minimal de commandes pour la livraison : ' + MIN_LIVRAISON + "€</p>";
 }
 
 // Créneaux heure par heure, uniquement dans le futur et sur la journée en cours
@@ -198,6 +204,16 @@ function afficherPanier(maj) {
     return;
   }
 
+  // En dessous du minimum : retrait sur place uniquement
+  if (totalPanier() < MIN_LIVRAISON) {
+    if (!infos.surPlace) infos.autoPlace = true;
+    infos.surPlace = true;
+    infos.heureOn = false;
+  } else if (infos.autoPlace) {
+    infos.surPlace = false;
+    infos.autoPlace = false;
+  }
+
   app.innerHTML =
     "<h1>Panier</h1>" +
     panier
@@ -217,6 +233,7 @@ function afficherPanier(maj) {
       )
       .join("") +
     '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>" +
+    noteLivraison() +
     `<div class="form">
   <input id="ville" type="text" placeholder="Adresse" autocomplete="street-address">
   <input id="dept" type="text" placeholder="Département" inputmode="numeric">
@@ -234,28 +251,43 @@ function afficherPanier(maj) {
     champ.addEventListener("input", () => { infos[k] = champ.value; });
   });
 
+  const livraisonOk = totalPanier() >= MIN_LIVRAISON;
   const cHeure = document.getElementById("heure-on");
   const cPlace = document.getElementById("sur-place");
   const selHeure = document.getElementById("heure");
+  const blocForm = app.querySelector(".form");
+
+  // "Sur place" : adresse, département, téléphone et heure deviennent inutiles
+  function majChamps() {
+    blocForm.classList.toggle("inactif", infos.surPlace);
+    blocForm.querySelectorAll("input").forEach((i) => { i.disabled = infos.surPlace; });
+    selHeure.style.display = infos.heureOn && !infos.surPlace ? "block" : "none";
+  }
+
   cHeure.checked = infos.heureOn;
   cPlace.checked = infos.surPlace;
-  selHeure.style.display = infos.heureOn ? "block" : "none";
+  cHeure.disabled = !livraisonOk;
+  cPlace.disabled = !livraisonOk;
+  majChamps();
+
   // On ne peut choisir que l'un des deux : "Heure précise" ou "Sur place"
   cHeure.addEventListener("change", () => {
     infos.heureOn = cHeure.checked;
     if (infos.heureOn) {
       infos.surPlace = false;
+      infos.autoPlace = false;
       cPlace.checked = false;
     }
-    selHeure.style.display = infos.heureOn ? "block" : "none";
+    majChamps();
   });
   cPlace.addEventListener("change", () => {
     infos.surPlace = cPlace.checked;
+    infos.autoPlace = false;
     if (infos.surPlace) {
       infos.heureOn = false;
       cHeure.checked = false;
-      selHeure.style.display = "none";
     }
+    majChamps();
   });
   selHeure.addEventListener("change", () => { infos.heure = selHeure.value; });
 
@@ -275,39 +307,50 @@ function afficherPanier(maj) {
 }
 
 function envoyerCommande() {
-  if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) {
-    const msg = "Merci de remplir ton adresse, ton département et ton numéro de téléphone.";
-    if (tg && tg.showAlert) tg.showAlert(msg);
-    else alert(msg);
-    return;
-  }
+  const place = infos.surPlace;
 
-  if (infos.heureOn) {
-    if (!infos.heure) {
-      alerte("Choisis une heure ou décoche « Heure précise ».");
+  if (!place) {
+    if (totalPanier() < MIN_LIVRAISON) {
+      alerte("La livraison commence à " + euros(MIN_LIVRAISON) + ". En dessous, choisis « Sur place ».");
       return;
     }
-    if (!creneaux().includes(infos.heure)) {
-      alerte("Cette heure est déjà passée, choisis-en une autre.");
-      infos.heure = "";
-      afficherPanier(true);
+    if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) {
+      alerte("Merci de remplir ton adresse, ton département et ton numéro de téléphone.");
       return;
+    }
+    if (infos.heureOn) {
+      if (!infos.heure) {
+        alerte("Choisis une heure ou décoche « Heure précise ».");
+        return;
+      }
+      if (!creneaux().includes(infos.heure)) {
+        alerte("Cette heure est déjà passée, choisis-en une autre.");
+        infos.heure = "";
+        afficherPanier(true);
+        return;
+      }
     }
   }
 
   const lignes = panier.map(
     (l) => "- " + l.qte + " x " + l.nom + " (" + l.poids + ") : " + euros(nombre(l.prix) * l.qte)
   );
-  const texte =
+  let texte =
     "Bonjour, je souhaite commander :\n" +
     lignes.join("\n") +
     "\nTotal : " +
-    euros(totalPanier()) +
-    "\n\nAdresse : " + infos.ville.trim() +
-    "\nDépartement : " + infos.dept.trim() +
-    "\nTéléphone : " + infos.tel.trim() +
-    (infos.heureOn ? "\nHeure : " + infos.heure.replace(":", "h") : "") +
-    (infos.surPlace ? "\nSur place : oui" : "");
+    euros(totalPanier());
+
+  if (place) {
+    texte += "\n\nSur place : oui";
+  } else {
+    texte +=
+      "\n\nAdresse : " + infos.ville.trim() +
+      "\nDépartement : " + infos.dept.trim() +
+      "\nTéléphone : " + infos.tel.trim() +
+      (infos.heureOn ? "\nHeure : " + infos.heure.replace(":", "h") : "");
+  }
+
   const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
   if (tg) tg.openTelegramLink(lien);
   else window.open(lien, "_blank");
