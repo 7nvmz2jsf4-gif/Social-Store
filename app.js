@@ -1,6 +1,6 @@
 // ====== RÉGLAGES ======
 const TITRE = "Social Club Store";
-const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
+const SOUS_TITRE = "Clique sur un produit en découvrir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
 // ======================
