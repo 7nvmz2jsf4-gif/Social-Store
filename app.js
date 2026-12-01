@@ -241,11 +241,23 @@ function afficherPanier(maj) {
   cHeure.checked = infos.heureOn;
   cPlace.checked = infos.surPlace;
   selHeure.style.display = infos.heureOn ? "block" : "none";
+  // On ne peut choisir que l'un des deux : "Heure précise" ou "Sur place"
   cHeure.addEventListener("change", () => {
     infos.heureOn = cHeure.checked;
+    if (infos.heureOn) {
+      infos.surPlace = false;
+      cPlace.checked = false;
+    }
     selHeure.style.display = infos.heureOn ? "block" : "none";
   });
-  cPlace.addEventListener("change", () => { infos.surPlace = cPlace.checked; });
+  cPlace.addEventListener("change", () => {
+    infos.surPlace = cPlace.checked;
+    if (infos.surPlace) {
+      infos.heureOn = false;
+      cHeure.checked = false;
+      selHeure.style.display = "none";
+    }
+  });
   selHeure.addEventListener("change", () => { infos.heure = selHeure.value; });
 
   app.querySelectorAll(".qte button").forEach((b) => {
