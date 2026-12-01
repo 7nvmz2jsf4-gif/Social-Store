@@ -311,3 +311,10 @@ body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   appearance: none;
 }
 .champ-heure:focus { border-color: #a855f7; }
+
+/* Minimum de livraison + champs inutiles quand "Sur place" */
+.note-liv { color: #f472b6; font-size: 13px; line-height: 1.4; margin: 8px 0 -8px; }
+.form.inactif { opacity: 0.35; }
+.form input:disabled { cursor: not-allowed; }
+.coche input:disabled + span { opacity: 0.45; }
+.coche input:checked:disabled + span { opacity: 1; }
