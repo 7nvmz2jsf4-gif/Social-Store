@@ -2,13 +2,25 @@
   {
     "id": 1,
     "nom": "Produit1Test ",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p1-1797205469794.jpg",
     "description": "Description du produit 1.",
     "options": [
-      { "prix": "20 €", "poids": "000" },
-      { "prix": "30 €", "poids": "000" },
-      { "prix": "50 €", "poids": "111" },
-      { "prix": "100 €", "poids": "111" }
+      {
+        "prix": "20 €",
+        "poids": "000"
+      },
+      {
+        "prix": "30 €",
+        "poids": "000"
+      },
+      {
+        "prix": "50 €",
+        "poids": "111"
+      },
+      {
+        "prix": "100 €",
+        "poids": "111"
+      }
     ]
   },
   {
@@ -17,10 +29,22 @@
     "image": "coming-soon.png.PNG",
     "description": "Description du produit 2.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      {
+        "prix": "20 €",
+        "poids": "50 g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "100 g"
+      },
+      {
+        "prix": "50 €",
+        "poids": "250 g"
+      },
+      {
+        "prix": "90 €",
+        "poids": "500 g"
+      }
     ]
   },
   {
@@ -29,10 +53,22 @@
     "image": "coming-soon.png.PNG",
     "description": "Description du produit 3.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      {
+        "prix": "20 €",
+        "poids": "50 g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "100 g"
+      },
+      {
+        "prix": "50 €",
+        "poids": "250 g"
+      },
+      {
+        "prix": "90 €",
+        "poids": "500 g"
+      }
     ]
   },
   {
@@ -41,10 +77,22 @@
     "image": "coming-soon.png.PNG",
     "description": "Description du produit 4.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      {
+        "prix": "20 €",
+        "poids": "50 g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "100 g"
+      },
+      {
+        "prix": "50 €",
+        "poids": "250 g"
+      },
+      {
+        "prix": "90 €",
+        "poids": "500 g"
+      }
     ]
   },
   {
@@ -53,10 +101,22 @@
     "image": "coming-soon.png.PNG",
     "description": "Description du produit 5.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      {
+        "prix": "20 €",
+        "poids": "50 g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "100 g"
+      },
+      {
+        "prix": "50 €",
+        "poids": "250 g"
+      },
+      {
+        "prix": "90 €",
+        "poids": "500 g"
+      }
     ]
   },
   {
@@ -65,10 +125,22 @@
     "image": "coming-soon.png.PNG",
     "description": "Description du produit 6.",
     "options": [
-      { "prix": "20 €", "poids": "50 g" },
-      { "prix": "30 €", "poids": "100 g" },
-      { "prix": "50 €", "poids": "250 g" },
-      { "prix": "90 €", "poids": "500 g" }
+      {
+        "prix": "20 €",
+        "poids": "50 g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "100 g"
+      },
+      {
+        "prix": "50 €",
+        "poids": "250 g"
+      },
+      {
+        "prix": "90 €",
+        "poids": "500 g"
+      }
     ]
   }
 ]
