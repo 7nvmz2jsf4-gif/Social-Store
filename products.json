@@ -142,5 +142,17 @@
         "poids": "500 g"
       }
     ]
+  },
+  {
+    "id": 7,
+    "nom": "Test interface telegram 1",
+    "image": "coming-soon.png.PNG",
+    "description": "Test depuis l’interface telegram bot",
+    "options": [
+      {
+        "prix": "20€",
+        "poids": "3g"
+      }
+    ]
   }
 ]
