@@ -318,3 +318,34 @@ body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .form input:disabled { cursor: not-allowed; }
 .coche input:disabled + span { opacity: 0.45; }
 .coche input:checked:disabled + span { opacity: 1; }
+
+/* Galerie produit : vidéo auto + photos qui défilent */
+.galerie { position: relative; margin-bottom: 14px; }
+.rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-radius: 14px;
+}
+.rail::-webkit-scrollbar { display: none; }
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  aspect-ratio: 1 / 1;
+  background: #1a1a1a;
+}
+.media { width: 100%; height: 100%; object-fit: cover; display: block; }
+.points {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.points span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); }
+.points span.actif { background: #ffffff; }
