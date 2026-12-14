@@ -82,7 +82,12 @@
         "poids": "13g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "video",
+        "src": "vidspali.mov"
+      }
+    ]
   },
   {
     "id": 4,
