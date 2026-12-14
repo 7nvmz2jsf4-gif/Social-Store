@@ -98,5 +98,29 @@
         "src": "images/p4-1797276828442.jpg"
       }
     ]
+  },
+  {
+    "id": 5,
+    "nom": "BOLIVIENNE BASER À 98%🇧🇴",
+    "image": "coming-soon.png.PNG",
+    "description": "AU TOP DU TOP PAS D’IMPURETE NIKEL POUR FUMEUR ET TAPEUR👌❄️",
+    "options": [
+      {
+        "prix": "50€",
+        "poids": "1g"
+      },
+      {
+        "prix": "100€",
+        "poids": "2g"
+      },
+      {
+        "prix": "240 €",
+        "poids": "5g"
+      },
+      {
+        "prix": "400 €",
+        "poids": "10g"
+      }
+    ]
   }
 ]
