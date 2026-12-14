@@ -36,20 +36,20 @@
     "description": "Description du produit 2.",
     "options": [
       {
-        "prix": "20 €",
-        "poids": "50 g"
-      },
-      {
         "prix": "30 €",
-        "poids": "100 g"
+        "poids": "4g"
       },
       {
         "prix": "50 €",
-        "poids": "250 g"
+        "poids": "6,5g"
       },
       {
         "prix": "90 €",
-        "poids": "500 g"
+        "poids": "10g"
+      },
+      {
+        "prix": "200 €",
+        "poids": "25g"
       }
     ]
   },
