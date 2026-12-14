@@ -51,6 +51,12 @@
         "prix": "200 €",
         "poids": "25g"
       }
+    ],
+    "medias": [
+      {
+        "type": "video",
+        "src": "remote3ba1560e6b1f2f1b.mov"
+      }
     ]
   },
   {
