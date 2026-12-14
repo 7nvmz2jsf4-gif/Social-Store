@@ -92,7 +92,7 @@
   {
     "id": 4,
     "nom": "👨‍🍳✨",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p4-1797276828442.jpg",
     "description": "le chef cuisine.. ⛩️",
     "options": [
       {
@@ -100,6 +100,11 @@
         "poids": "2g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p4-1797276828442.jpg"
+      }
+    ]
   }
 ]
