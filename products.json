@@ -154,17 +154,5 @@
         "poids": "3g"
       }
     ]
-  },
-  {
-    "id": 8,
-    "nom": "testttttt",
-    "image": "coming-soon.png.PNG",
-    "description": "testtttt",
-    "options": [
-      {
-        "prix": "20 €",
-        "poids": "30g"
-      }
-    ]
   }
 ]
