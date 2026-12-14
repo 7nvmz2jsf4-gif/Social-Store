@@ -107,6 +107,71 @@ function optionsHeure() {
   );
 }
 
+// Médias d'un produit : p.medias si présent, sinon la photo de couverture
+function mediasDe(p) {
+  if (Array.isArray(p.medias) && p.medias.length) return p.medias;
+  return p.image ? [{ type: "image", src: p.image }] : [];
+}
+
+function htmlMedia(m, i, p) {
+  const src = esc(encodeURI(m.src));
+  if (m.type === "video") {
+    return (
+      '<div class="slide"><video class="media" src="' + src + '" poster="' + esc(encodeURI(p.image || "")) +
+      '" autoplay muted loop playsinline webkit-playsinline preload="' + (i === 0 ? "auto" : "none") + '"></video></div>'
+    );
+  }
+  return '<div class="slide"><img class="media" src="' + src + '" alt=""' + (i > 0 ? ' loading="lazy"' : "") + "></div>";
+}
+
+function htmlGalerie(p) {
+  const ms = mediasDe(p);
+  if (!ms.length) return "";
+  const points =
+    ms.length > 1
+      ? '<div class="points">' + ms.map((m, i) => "<span" + (i === 0 ? ' class="actif"' : "") + "></span>").join("") + "</div>"
+      : "";
+  return '<div class="galerie"><div class="rail">' + ms.map((m, i) => htmlMedia(m, i, p)).join("") + "</div>" + points + "</div>";
+}
+
+// Vidéos qui se lancent toutes seules (sans son), se mettent en pause hors écran ; points qui suivent le défilement
+function initialiserGalerie() {
+  const rail = app.querySelector(".rail");
+  if (!rail) return;
+  rail.querySelectorAll("video").forEach((v) => {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("playsinline", "");
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  });
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entrees) => {
+        entrees.forEach((e) => {
+          const v = e.target.querySelector("video");
+          if (!v) return;
+          if (e.isIntersecting) {
+            const pr = v.play();
+            if (pr && pr.catch) pr.catch(() => {});
+          } else v.pause();
+        });
+      },
+      { root: rail, threshold: 0.6 }
+    );
+    rail.querySelectorAll(".slide").forEach((s) => obs.observe(s));
+  }
+  const points = app.querySelectorAll(".points span");
+  rail.addEventListener(
+    "scroll",
+    () => {
+      const i = Math.round(rail.scrollLeft / (rail.clientWidth || 1));
+      points.forEach((d, k) => d.classList.toggle("actif", k === i));
+    },
+    { passive: true }
+  );
+}
+
 function afficherListe() {
   vue = "liste";
   if (tg) tg.BackButton.hide();
@@ -153,7 +218,7 @@ function afficherDetail(id) {
 
   app.innerHTML = `
     <div class="detail">
-      <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}">
+      ${htmlGalerie(p)}
       <h1>${esc(p.nom)}</h1>
       <div class="prix" id="prix-choisi">${esc(opts[0].prix)}</div>
       <div class="options">
@@ -178,6 +243,8 @@ function afficherDetail(id) {
       document.getElementById("prix-choisi").textContent = opts[choix].prix;
     });
   });
+
+  initialiserGalerie();
 
   if (tg) tg.BackButton.show();
   bouton("Ajouter au panier");
@@ -382,7 +449,7 @@ window.addEventListener(
   { passive: true }
 );
 
-fetch("products.json")
+fetch("products.json?t=" + Date.now())
   .then((r) => r.json())
   .then((data) => {
     produits = data;
