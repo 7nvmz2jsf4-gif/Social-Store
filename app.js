@@ -172,6 +172,50 @@ function initialiserGalerie() {
   );
 }
 
+// Page d'accueil : si le produit a une vidéo, la carte la joue (sans son) ; sinon la photo de couverture
+function premiereVideo(p) {
+  return (Array.isArray(p.medias) ? p.medias : []).find((m) => m.type === "video");
+}
+
+function htmlVignette(p) {
+  const v = premiereVideo(p);
+  if (v) {
+    return (
+      '<video class="photo" src="' + esc(encodeURI(v.src)) + '" poster="' + esc(encodeURI(p.image || "")) +
+      '" muted loop playsinline webkit-playsinline preload="none"></video>'
+    );
+  }
+  return '<img class="photo" src="' + esc(p.image) + '" alt="' + esc(p.nom) + '" loading="lazy">';
+}
+
+// Seules les vidéos visibles à l'écran tournent (économise batterie et données)
+function activerVideosListe() {
+  const videos = app.querySelectorAll(".carte video");
+  videos.forEach((v) => {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("playsinline", "");
+  });
+  const lire = (v) => {
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  };
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entrees) => {
+        entrees.forEach((e) => {
+          if (e.isIntersecting) lire(e.target);
+          else e.target.pause();
+        });
+      },
+      { threshold: 0.4 }
+    );
+    videos.forEach((v) => obs.observe(v));
+  } else {
+    videos.forEach(lire);
+  }
+}
+
 function afficherListe() {
   vue = "liste";
   if (tg) tg.BackButton.hide();
@@ -192,7 +236,7 @@ function afficherListe() {
       .map(
         (p) => `
       <div class="carte" data-id="${p.id}">
-        <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
+        ${htmlVignette(p)}
         <div class="infos">
           <div class="nom">${esc(p.nom)}</div>
           <div class="prix">dès ${esc(optionsDe(p)[0].prix)}</div>
@@ -205,6 +249,8 @@ function afficherListe() {
   app.querySelectorAll(".carte").forEach((c) => {
     c.addEventListener("click", () => afficherDetail(Number(c.dataset.id)));
   });
+
+  activerVideosListe();
 }
 
 function afficherDetail(id) {
