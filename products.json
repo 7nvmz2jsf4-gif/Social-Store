@@ -106,29 +106,5 @@
         "src": "images/p4-1797233504848.jpg"
       }
     ]
-  },
-  {
-    "id": 5,
-    "nom": "Produit 5",
-    "image": "coming-soon.png.PNG",
-    "description": "Description du produit 5.",
-    "options": [
-      {
-        "prix": "20 €",
-        "poids": "50 g"
-      },
-      {
-        "prix": "30 €",
-        "poids": "100 g"
-      },
-      {
-        "prix": "50 €",
-        "poids": "250 g"
-      },
-      {
-        "prix": "90 €",
-        "poids": "500 g"
-      }
-    ]
   }
 ]
