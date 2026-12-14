@@ -70,20 +70,16 @@
     "description": "Description du produit 3.",
     "options": [
       {
-        "prix": "20 €",
-        "poids": "50 g"
+        "prix": "30€",
+        "poids": "3g"
       },
       {
-        "prix": "30 €",
-        "poids": "100 g"
+        "prix": "50€",
+        "poids": "6g"
       },
       {
-        "prix": "50 €",
-        "poids": "250 g"
-      },
-      {
-        "prix": "90 €",
-        "poids": "500 g"
+        "prix": "100€",
+        "poids": "13g"
       }
     ]
   },
