@@ -158,17 +158,5 @@
         "poids": "500 g"
       }
     ]
-  },
-  {
-    "id": 7,
-    "nom": "ewiiilaaaa test",
-    "image": "images/p7-1797206354737.jpg",
-    "description": "Test depuis l’interface telegram bot",
-    "options": [
-      {
-        "prix": "20€",
-        "poids": "3g"
-      }
-    ]
   }
 ]
