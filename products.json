@@ -6,20 +6,16 @@
     "description": "Test depuis le bot voir mise à jour (1 minutes optimisée )",
     "options": [
       {
-        "prix": "20€",
-        "poids": "1,5g"
-      },
-      {
         "prix": "30€",
         "poids": "3g"
       },
       {
         "prix": "50€",
-        "poids": "6g"
+        "poids": "5g"
       },
       {
-        "prix": "100€",
-        "poids": "13g"
+        "prix": "100 €",
+        "poids": "12g"
       }
     ],
     "medias": [
