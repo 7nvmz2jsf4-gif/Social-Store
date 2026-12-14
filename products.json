@@ -32,7 +32,7 @@
   {
     "id": 2,
     "nom": "Snow Ball Cake x3 USA 🇺🇸",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p2-1797226460432.jpg",
     "description": "POUR CETTE NOUVELLE SAISON 2027 \nPOUR CEUX QUI VEULENT ALLER LOINS , BIEN HUILEUX DU CARAMEL 🍮\n\nPRODUIT FORT EN DEFONCE ET TEXTURE SEC ET PETANTE✅⚡️",
     "options": [
       {
@@ -56,6 +56,10 @@
       {
         "type": "video",
         "src": "remote3ba1560e6b1f2f1b.mov"
+      },
+      {
+        "type": "image",
+        "src": "images/p2-1797226460432.jpg"
       }
     ]
   },
