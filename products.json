@@ -21,6 +21,16 @@
         "prix": "100€",
         "poids": "13g"
       }
+    ],
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p1-1797205469794.jpg"
+      },
+      {
+        "type": "video",
+        "src": "remote3ba1560e6b1f2f1b.mov"
+      }
     ]
   },
   {
