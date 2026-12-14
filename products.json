@@ -92,7 +92,7 @@
   {
     "id": 4,
     "nom": "Produit 4",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p4-1797233504848.jpg",
     "description": "Description du produit 4.",
     "options": [
       {
@@ -110,6 +110,12 @@
       {
         "prix": "90 €",
         "poids": "500 g"
+      }
+    ],
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p4-1797233504848.jpg"
       }
     ]
   },
