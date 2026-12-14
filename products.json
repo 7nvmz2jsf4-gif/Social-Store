@@ -82,12 +82,7 @@
         "poids": "13g"
       }
     ],
-    "medias": [
-      {
-        "type": "video",
-        "src": "spalivid.mp4.mov"
-      }
-    ]
+    "medias": []
   },
   {
     "id": 4,
