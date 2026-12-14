@@ -2,7 +2,7 @@
   {
     "id": 1,
     "nom": "Exclu Hash Pirate 🏴‍☠️#027",
-    "image": "images/p1-1797205469794.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "Test depuis le bot voir mise à jour (1 minutes optimisée )",
     "options": [
       {
@@ -23,10 +23,6 @@
       }
     ],
     "medias": [
-      {
-        "type": "image",
-        "src": "images/p1-1797205469794.jpg"
-      },
       {
         "type": "video",
         "src": "remote3ba1560e6b1f2f1b.mov"
