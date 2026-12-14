@@ -22,7 +22,12 @@
         "poids": "13g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "video",
+        "src": "test.mp4.mov"
+      }
+    ]
   },
   {
     "id": 2,
