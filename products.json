@@ -84,7 +84,7 @@
   {
     "id": 4,
     "nom": "👨‍🍳✨",
-    "image": "images/p4-1797276828442.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "le chef cuisine.. ⛩️",
     "options": [
       {
@@ -93,10 +93,6 @@
       }
     ],
     "medias": [
-      {
-        "type": "image",
-        "src": "images/p4-1797276828442.jpg"
-      },
       {
         "type": "video",
         "src": "en_preparation.mov"
