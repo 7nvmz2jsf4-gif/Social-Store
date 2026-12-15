@@ -122,6 +122,11 @@
         "poids": "10g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "video",
+        "src": "en_preparation.mov"
+      }
+    ]
   }
 ]
