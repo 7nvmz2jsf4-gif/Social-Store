@@ -1,31 +1,5 @@
 [
   {
-    "id": 1,
-    "nom": "Exclu Hash Pirate 🏴‍☠️#027",
-    "image": "coming-soon.png.PNG",
-    "description": "2 STRAIN ~> cookie gelato 🍪🧪👅\n                 ~>lemon chery 🍋🍒\n\n\n\nDE LA VRAIE FRAPPE POUR SE QUI VEULENT DÉCOMPRESSER APRÈS UNE JOURNÉE DE TRAVAIL ET POUR SE QUI VEULENT FAIRE DODO TÔT LES INSOMNIAQUES AUSSI C’EST SQU’IL VOUS FAUT ✅⚡️\n\nSA EN DIT LONG SUR L´ANNEE 2027🇲🇦🇺🇸",
-    "options": [
-      {
-        "prix": "30€",
-        "poids": "3g"
-      },
-      {
-        "prix": "50€",
-        "poids": "5g"
-      },
-      {
-        "prix": "100 €",
-        "poids": "12g"
-      }
-    ],
-    "medias": [
-      {
-        "type": "video",
-        "src": "test.mp4.mov"
-      }
-    ]
-  },
-  {
     "id": 2,
     "nom": "Snow Ball Cake x3 USA 🇺🇸",
     "image": "coming-soon.png.PNG",
