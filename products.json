@@ -121,6 +121,12 @@
         "prix": "PROMO 90€",
         "poids": "10g (exceptionnellement)"
       }
+    ],
+    "medias": [
+      {
+        "type": "video",
+        "src": "2722736292588147749.mov"
+      }
     ]
   },
   {
