@@ -122,5 +122,25 @@
         "poids": "10g (exceptionnellement)"
       }
     ]
+  },
+  {
+    "id": 7,
+    "nom": "DOUBLE STATIC 555 FARM",
+    "image": "coming-soon.png.PNG",
+    "description": "DU POISON UN VRAI BORDEL 🧪\n\n LE CHEF CUISTO VOUS A RAMENÉ UN PRODUIT TOUT DROIT VENU DU PAYS🧑‍🍳🇲🇦\n\n POUR LES VRAIS FUMEURS AGUERRIS ATTENTION AVEC SE GENRE DE CHOSE ⚡️😊",
+    "options": [
+      {
+        "prix": "30 €",
+        "poids": "2,5g"
+      },
+      {
+        "prix": "50€",
+        "poids": "5g"
+      },
+      {
+        "prix": "PROMO 90€",
+        "poids": "10g (exceptionnellement)"
+      }
+    ]
   }
 ]
