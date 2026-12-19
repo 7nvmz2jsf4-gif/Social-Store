@@ -147,6 +147,12 @@
         "prix": "100€",
         "poids": "12g(offre exceptionnelle )"
       }
+    ],
+    "medias": [
+      {
+        "type": "video",
+        "src": "5518275199262855033.mov"
+      }
     ]
   }
 ]
