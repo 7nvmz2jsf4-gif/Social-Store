@@ -56,24 +56,6 @@
     ]
   },
   {
-    "id": 4,
-    "nom": "👨‍🍳✨",
-    "image": "coming-soon.png.PNG",
-    "description": "le chef cuisine.. ⛩️",
-    "options": [
-      {
-        "prix": "20€",
-        "poids": "2g"
-      }
-    ],
-    "medias": [
-      {
-        "type": "video",
-        "src": "en_preparation.mov"
-      }
-    ]
-  },
-  {
     "id": 5,
     "nom": "BOLIVIENNE BASER À 98%🇧🇴",
     "image": "coming-soon.png.PNG",
