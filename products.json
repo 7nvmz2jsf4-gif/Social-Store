@@ -1,35 +1,5 @@
 [
   {
-    "id": 2,
-    "nom": "Snow Ball Cake x3 USA 🇺🇸",
-    "image": "coming-soon.png.PNG",
-    "description": "POUR CETTE NOUVELLE SAISON 2027 \nPOUR CEUX QUI VEULENT ALLER LOINS , BIEN HUILEUX DU CARAMEL 🍮\n\nPRODUIT FORT EN DEFONCE ET TEXTURE SEC ET PETANTE✅⚡️",
-    "options": [
-      {
-        "prix": "30 €",
-        "poids": "4g"
-      },
-      {
-        "prix": "50 €",
-        "poids": "6,5g"
-      },
-      {
-        "prix": "90 €",
-        "poids": "10g"
-      },
-      {
-        "prix": "200 €",
-        "poids": "25g"
-      }
-    ],
-    "medias": [
-      {
-        "type": "video",
-        "src": "remote3ba1560e6b1f2f1b.mov"
-      }
-    ]
-  },
-  {
     "id": 3,
     "nom": "SPALI FROM SPAIN 🇪🇸🥬",
     "image": "coming-soon.png.PNG",
