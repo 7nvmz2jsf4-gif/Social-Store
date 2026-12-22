@@ -24,31 +24,5 @@
         "src": "vidspali.mov"
       }
     ]
-  },
-  {
-    "id": 8,
-    "nom": "FROZEN US CRYSTAL FARM 🧪🇺🇸",
-    "image": "coming-soon.png.PNG",
-    "description": "UN PRODUIT DE QUALITÉ HORS NORMES 🤯\n\nUNE NOUVEAUTÉ POUR 2027 LE CHEF A TROUVÉ LES PÉPITES D’OR ⚡️🍪\n\nLES MEILLEURS DES MEILLEURS 🥇\n\nFONCEZ YEUX FERMÉS SA FESAIS LONGTEMPS UN PRODUIT TELS QUELLE 🤝✅",
-    "options": [
-      {
-        "prix": "30€",
-        "poids": "2,5g"
-      },
-      {
-        "prix": "50€",
-        "poids": "5g"
-      },
-      {
-        "prix": "100€",
-        "poids": "12g(offre exceptionnelle )"
-      }
-    ],
-    "medias": [
-      {
-        "type": "video",
-        "src": "5518275199262855033.mov"
-      }
-    ]
   }
 ]
