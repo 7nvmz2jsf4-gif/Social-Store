@@ -4,6 +4,10 @@ const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
 const PSEUDO_TELEGRAM = "social04sav"; // sans le @
 const MIN_LIVRAISON = 50; // € minimum pour avoir accès à la livraison
 const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
+const URL_BOT = "https://social-bot.f4bp9h484k.workers.dev"; // adresse du bot (vérifie le code d'accès)
+const LOGO_GIF = "logo.gif"; // logo animé : envoie un fichier « logo.gif » dans le repo et il remplace le logo partout
+const VERSION_GIF = 1; // change ce numéro quand tu remplaces le GIF par un autre (évite l'ancienne version en mémoire)
+const LOGO_CODE = LOGO; // logo de l'écran du code : mets ici le nom exact de ton GIF, par exemple "logo.gif"
 // ======================
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -22,6 +26,15 @@ let vue = "liste";
 let produitCourant = null;
 let choix = 0;
 let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false, autoPlace: false };
+
+// Logo : le GIF s'il existe dans le repo, sinon l'image fixe
+function htmlLogo(classe, repli) {
+  return (
+    "<img" + (classe ? ' class="' + classe + '"' : "") +
+    ' src="' + LOGO_GIF + "?v=" + VERSION_GIF + '" alt="logo"' +
+    ' onerror="this.onerror=null;this.src=\'' + repli + '\'">'
+  );
+}
 
 function esc(texte) {
   const d = document.createElement("div");
@@ -228,7 +241,7 @@ function afficherListe() {
   }
 
   app.innerHTML =
-    '<div class="pilule" id="pilule"><div class="fond"></div><img src="' + LOGO + '" alt="logo"></div>' +
+    '<div class="pilule" id="pilule"><div class="fond"></div>' + htmlLogo("", LOGO) + "</div>" +
     '<h1 class="titre-gta">' + esc(TITRE) + "</h1>" +
     '<p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
     '<div class="grille">' +
@@ -479,6 +492,206 @@ if (tg) {
   tg.BackButton.onClick(afficherListe);
 }
 
+/* ---------- Code d'accès à l'entrée de la boutique ---------- */
+
+const CLE_JETON = "acces_jeton";
+const CLE_ACTIF = "acces_actif";
+const LETTRES_TOUCHES = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
+
+function lireLocal(cle) {
+  try {
+    return localStorage.getItem(cle);
+  } catch (e) {
+    return null;
+  }
+}
+
+function ecrireLocal(cle, valeur) {
+  try {
+    if (valeur === null) localStorage.removeItem(cle);
+    else localStorage.setItem(cle, valeur);
+  } catch (e) {}
+}
+
+async function appelAcces(methode, corps) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const minuteur = setTimeout(() => {
+    if (ctrl) ctrl.abort();
+  }, 8000);
+  try {
+    const r = await fetch(URL_BOT + "/acces", {
+      method: methode,
+      headers: corps ? { "Content-Type": "application/json" } : undefined,
+      body: corps ? JSON.stringify(corps) : undefined,
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    return await r.json();
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+function haptique(type) {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (type === "touche") tg.HapticFeedback.impactOccurred("light");
+    else tg.HapticFeedback.notificationOccurred(type);
+  } catch (e) {}
+}
+
+function retirerOverlay() {
+  const ancien = document.getElementById("acces");
+  if (ancien && ancien.remove) ancien.remove();
+}
+
+function creerOverlay(html) {
+  retirerOverlay();
+  const ov = document.createElement("div");
+  ov.id = "acces";
+  ov.className = "acces";
+  ov.innerHTML = html;
+  document.body.appendChild(ov);
+  return ov;
+}
+
+function htmlClavier() {
+  const touche = (n) =>
+    '<button type="button" class="touche" data-k="' + n + '"><span class="chiffre">' + n +
+    '</span><span class="lettres">' + (LETTRES_TOUCHES[n] || "") + "</span></button>";
+  return (
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(touche).join("") +
+    '<span class="touche vide"></span>' + touche(0) +
+    '<button type="button" class="touche eff" data-k="eff" aria-label="Effacer">⌫</button>'
+  );
+}
+
+// Clavier à chiffres ; la promesse se termine quand le bon code est saisi
+function ecranCode(longueur) {
+  return new Promise((resolve) => {
+    let saisie = "";
+    let bloque = false;
+    const ov = creerOverlay(
+      '<div class="acces-bloc">' +
+        htmlLogo("acces-logo", LOGO_CODE) +
+        '<p class="acces-titre">Entre ton code</p>' +
+        '<div class="acces-points">' + '<span class="pt"></span>'.repeat(longueur) + "</div>" +
+        '<p class="acces-msg"></p>' +
+        '<div class="acces-clavier">' + htmlClavier() + "</div></div>"
+    );
+    const points = ov.querySelectorAll(".pt");
+    const msg = ov.querySelector(".acces-msg");
+    const grille = ov.querySelector(".acces-points");
+    const maj = () => points.forEach((p, i) => p.classList.toggle("plein", i < saisie.length));
+
+    const fermer = () => {
+      document.removeEventListener("keydown", auClavier);
+      retirerOverlay();
+    };
+
+    async function valider() {
+      bloque = true;
+      let r;
+      try {
+        r = await appelAcces("POST", { code: saisie, initData: tg && tg.initData ? tg.initData : "" });
+      } catch (e) {
+        msg.textContent = "Connexion impossible, réessaie.";
+        saisie = "";
+        maj();
+        bloque = false;
+        return;
+      }
+      if (r && r.ok) {
+        ecrireLocal(CLE_JETON, r.jeton || null);
+        haptique("success");
+        fermer();
+        resolve(true);
+        return;
+      }
+      haptique("error");
+      grille.classList.add("secoue");
+      setTimeout(() => grille.classList.remove("secoue"), 500);
+      saisie = "";
+      maj();
+      if (r && r.verrouille) {
+        msg.textContent = "Trop d'essais. Réessaie dans " + (r.minutes || 15) + " min.";
+        ov.classList.add("verrou");
+        setTimeout(() => {
+          ov.classList.remove("verrou");
+          bloque = false;
+        }, 30000);
+        return;
+      }
+      msg.textContent = "Code incorrect" + (r && typeof r.restant === "number" ? " — " + r.restant + " essai(s) restant(s)" : "");
+      bloque = false;
+    }
+
+    function appuyer(k) {
+      if (bloque) return;
+      haptique("touche");
+      msg.textContent = "";
+      if (k === "eff") saisie = saisie.slice(0, -1);
+      else if (saisie.length < longueur) saisie += k;
+      maj();
+      if (saisie.length === longueur) valider();
+    }
+
+    function auClavier(e) {
+      if (/^\d$/.test(e.key)) appuyer(e.key);
+      else if (e.key === "Backspace") appuyer("eff");
+    }
+
+    ov.querySelectorAll("[data-k]").forEach((b) => {
+      b.addEventListener("click", () => appuyer(b.dataset.k));
+      b.addEventListener("touchstart", () => b.classList.add("press"), { passive: true });
+      b.addEventListener("touchend", () => b.classList.remove("press"), { passive: true });
+      b.addEventListener("touchcancel", () => b.classList.remove("press"), { passive: true });
+    });
+    document.addEventListener("keydown", auClavier);
+  });
+}
+
+function ecranErreurAcces() {
+  return new Promise((resolve) => {
+    const ov = creerOverlay(
+      '<div class="acces-bloc">' + htmlLogo("acces-logo", LOGO_CODE) +
+        '<p class="acces-titre">Connexion impossible</p>' +
+        '<p class="acces-msg">Vérifie ta connexion puis réessaie.</p>' +
+        '<button type="button" class="acces-reessayer">Réessayer</button></div>'
+    );
+    ov.querySelector(".acces-reessayer").addEventListener("click", async () => {
+      retirerOverlay();
+      resolve(await verifierAcces());
+    });
+  });
+}
+
+// true = la boutique peut s'afficher
+async function verifierAcces() {
+  let info;
+  try {
+    info = await appelAcces("GET");
+  } catch (e) {
+    // Bot injoignable : si on sait que la boutique est protégée on attend, sinon on ouvre
+    return lireLocal(CLE_ACTIF) === "1" ? ecranErreurAcces() : true;
+  }
+  ecrireLocal(CLE_ACTIF, info && info.actif ? "1" : "0");
+  if (!info || !info.actif) {
+    ecrireLocal(CLE_JETON, null);
+    return true;
+  }
+  const jeton = lireLocal(CLE_JETON);
+  if (jeton) {
+    try {
+      const r = await appelAcces("POST", { jeton });
+      if (r && r.ok) return true;
+      ecrireLocal(CLE_JETON, null);
+    } catch (e) {
+      return ecranErreurAcces();
+    }
+  }
+  return ecranCode(info.longueur || 4);
+}
+
 // Le logo rétrécit en douceur pendant le scroll (valeur --p de 0 à 1)
 let rafEnCours = false;
 window.addEventListener(
@@ -495,15 +708,21 @@ window.addEventListener(
   { passive: true }
 );
 
-fetch("products.json?t=" + Date.now())
-  .then((r) => r.json())
-  .then((data) => {
-    produits = data;
-    afficherListe();
-  })
-  .catch((e) => {
-    app.innerHTML =
-      '<p class="vide">Impossible de charger les produits.<br><small>' +
-      esc(e && e.message) +
-      "</small></p>";
-  });
+function chargerBoutique() {
+  fetch("products.json?t=" + Date.now())
+    .then((r) => r.json())
+    .then((data) => {
+      produits = data;
+      afficherListe();
+    })
+    .catch((e) => {
+      app.innerHTML =
+        '<p class="vide">Impossible de charger les produits.<br><small>' +
+        esc(e && e.message) +
+        "</small></p>";
+    });
+}
+
+verifierAcces().then((ouvert) => {
+  if (ouvert) chargerBoutique();
+});
