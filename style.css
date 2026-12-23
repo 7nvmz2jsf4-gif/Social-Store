@@ -349,3 +349,127 @@ body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
 .points span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); }
 .points span.actif { background: #ffffff; }
+
+/* Code d'accès à l'entrée : clavier façon iPhone, couleurs violet / rose / jaune */
+.acces {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 0px) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(168, 85, 247, 0.30), rgba(0, 0, 0, 0) 60%),
+    rgba(0, 0, 0, 0.88);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  overflow: hidden;
+}
+.acces-bloc { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.acces-logo { width: min(96px, 28vw); height: min(96px, 28vw); object-fit: contain; margin-bottom: 2px; }
+.acces-titre { margin: 0; font-size: 16px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.acces-points { display: flex; gap: 16px; margin: 6px 0 2px; }
+.pt {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.pt.plein {
+  background: linear-gradient(135deg, #a855f7, #ec4899, #facc15);
+  border-color: transparent;
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.7);
+  transform: scale(1.15);
+}
+.secoue { animation: secoue 0.45s ease; }
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-12px); }
+  35% { transform: translateX(10px); }
+  55% { transform: translateX(-8px); }
+  75% { transform: translateX(6px); }
+}
+.acces-msg { min-height: 18px; margin: 0; font-size: 14px; color: #f472b6; text-align: center; }
+.acces-clavier {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 16px 22px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.touche {
+  width: min(78px, 21vw);
+  height: min(78px, 21vw);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.1s, background 0.1s, box-shadow 0.1s;
+}
+.touche { position: relative; }
+.touche::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #facc15, #a855f7 55%, #ec4899);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.touche.vide::before,
+.touche.eff::before { display: none; }
+.touche .chiffre { font-size: 32px; font-weight: 300; line-height: 1; }
+.touche .lettres { font-size: 9px; letter-spacing: 2px; color: rgba(255, 255, 255, 0.7); height: 11px; margin-top: 2px; }
+.touche:active,
+.touche.press {
+  transform: scale(0.94);
+  background: linear-gradient(135deg, #a855f7, #ec4899 60%, #facc15);
+  border-color: transparent;
+  box-shadow: 0 0 22px rgba(236, 72, 153, 0.65);
+}
+.touche:focus,
+.touche:focus-visible { outline: none; }
+.touche.vide { visibility: hidden; border: 0; background: none; }
+.touche.eff {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 26px;
+}
+.acces.verrou .touche { opacity: 0.35; pointer-events: none; }
+.acces-reessayer {
+  margin-top: 6px;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 28px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+}
