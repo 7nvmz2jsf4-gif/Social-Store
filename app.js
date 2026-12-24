@@ -1,13 +1,10 @@
 // ====== RÉGLAGES ======
-const TITRE = "Social Club Store";
-const SOUS_TITRE = "Clique sur un produit pour en savoir plus";
-const PSEUDO_TELEGRAM = "social04sav"; // sans le @
-const MIN_LIVRAISON = 50; // € minimum pour avoir accès à la livraison
-const LOGO = "logo.jpg.PNG"; // nom exact du fichier logo dans le repo
-const URL_BOT = "https://social-bot.f4bp9h484k.workers.dev"; // adresse du bot (vérifie le code d'accès)
-const LOGO_GIF = "logo.gif"; // logo animé : envoie un fichier « logo.gif » dans le repo et il remplace le logo partout
-const VERSION_GIF = 1; // change ce numéro quand tu remplaces le GIF par un autre (évite l'ancienne version en mémoire)
-const LOGO_CODE = LOGO; // logo de l'écran du code : mets ici le nom exact de ton GIF, par exemple "logo.gif"
+const NOM_BOUTIQUE = "Dr Family";
+const SOUS_NOM = "Boutique officielle";
+const PSEUDO_TELEGRAM = "social04sav";
+const MIN_LIVRAISON = 50;
+const LOGO = "logo.png";          // ton logo (fallback si absent)
+const URL_BOT = "https://social-bot.f4bp9h484k.workers.dev";
 // ======================
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -16,713 +13,446 @@ if (tg) {
   tg.expand();
   tg.setHeaderColor("#000000");
   tg.setBackgroundColor("#000000");
-  tg.MainButton.setParams({ color: "#a855f7", text_color: "#ffffff" });
 }
 
 const app = document.getElementById("app");
 let produits = [];
-let panier = []; // { id, nom, prix, poids, qte }
-let vue = "liste";
+let panier = [];
+let vue = "accueil";
 let produitCourant = null;
 let choix = 0;
+let favoris = JSON.parse(localStorage.getItem("favoris") || "[]");
 let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false, autoPlace: false };
 
-// Logo : le GIF s'il existe dans le repo, sinon l'image fixe
-function htmlLogo(classe, repli) {
-  return (
-    "<img" + (classe ? ' class="' + classe + '"' : "") +
-    ' src="' + LOGO_GIF + "?v=" + VERSION_GIF + '" alt="logo"' +
-    ' onerror="this.onerror=null;this.src=\'' + repli + '\'">'
-  );
-}
+function esc(t){const d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML;}
+function optionsDe(p){if(Array.isArray(p.options)&&p.options.length)return p.options;return [{prix:p.prix||"",poids:""}];}
+function nombre(prix){return parseFloat(String(prix).replace(",",".").replace(/[^0-9.]/g,""))||0;}
+function euros(n){return n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";}
+function nbArticles(){return panier.reduce((s,l)=>s+l.qte,0);}
+function totalPanier(){return panier.reduce((s,l)=>s+nombre(l.prix)*l.qte,0);}
+function alerte(msg){if(tg&&tg.showAlert)tg.showAlert(msg);else alert(msg);}
+function htmlLogo(){return `<img src="${LOGO}" alt="logo" onerror="this.style.display='none'">`;}
 
-function esc(texte) {
-  const d = document.createElement("div");
-  d.textContent = texte == null ? "" : texte;
-  return d.innerHTML;
-}
+let indexCarte = 0;
 
-function optionsDe(p) {
-  if (Array.isArray(p.options) && p.options.length) return p.options;
-  return [{ prix: p.prix || "", poids: "" }];
-}
-
-function nombre(prix) {
-  return parseFloat(String(prix).replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
-}
-
-function euros(n) {
-  return (
-    n.toLocaleString("fr-FR", {
-      minimumFractionDigits: n % 1 ? 2 : 0,
-      maximumFractionDigits: 2,
-    }) + " €"
-  );
-}
-
-function nbArticles() {
-  return panier.reduce((s, l) => s + l.qte, 0);
-}
-
-function totalPanier() {
-  return panier.reduce((s, l) => s + nombre(l.prix) * l.qte, 0);
-}
-
-// Bouton principal en bas : bouton HTML (style verre) à la place du bouton natif Telegram
-const btnPrincipal = document.createElement("button");
-btnPrincipal.className = "bouton-glass";
-btnPrincipal.addEventListener("click", () => {
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-  actionPrincipale();
-});
-document.body.appendChild(btnPrincipal);
-
-function bouton(texte) {
-  if (texte) {
-    btnPrincipal.textContent = texte;
-    btnPrincipal.classList.add("visible");
-  } else {
-    btnPrincipal.classList.remove("visible");
-  }
-}
-
-function alerte(msg) {
-  if (tg && tg.showAlert) tg.showAlert(msg);
-  else alert(msg);
-}
-
-function noteLivraison() {
-  if (totalPanier() >= MIN_LIVRAISON) return "";
-  return '<p class="note-liv">Total minimal de commandes pour la livraison : ' + MIN_LIVRAISON + "€</p>";
-}
-
-// Créneaux heure par heure, uniquement dans le futur et sur la journée en cours
-function creneaux() {
-  const now = new Date();
-  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 0, 0);
-  const liste = [];
-  while (t.getDate() === now.getDate()) {
-    liste.push(String(t.getHours()).padStart(2, "0") + ":00");
-    t.setHours(t.getHours() + 1);
-  }
-  return liste;
-}
-
-function optionsHeure() {
-  const liste = creneaux();
-  if (!liste.includes(infos.heure)) infos.heure = "";
-  if (liste.length === 0) return '<option value="">Plus de créneau aujourd\'hui</option>';
-  return (
-    '<option value="">Choisis une heure</option>' +
-    liste
-      .map((h) => '<option value="' + h + '"' + (h === infos.heure ? " selected" : "") + ">" + h.replace(":", "h") + "</option>")
-      .join("")
-  );
-}
-
-// Médias d'un produit : p.medias si présent, sinon la photo de couverture
-function mediasDe(p) {
-  if (Array.isArray(p.medias) && p.medias.length) return p.medias;
-  return p.image ? [{ type: "image", src: p.image }] : [];
-}
-
-function htmlMedia(m, i, p) {
-  const src = esc(encodeURI(m.src));
-  if (m.type === "video") {
-    return (
-      '<div class="slide"><video class="media" src="' + src + '" poster="' + esc(encodeURI(p.image || "")) +
-      '" autoplay muted loop playsinline webkit-playsinline preload="' + (i === 0 ? "auto" : "none") + '"></video></div>'
-    );
-  }
-  return '<div class="slide"><img class="media" src="' + src + '" alt=""' + (i > 0 ? ' loading="lazy"' : "") + "></div>";
-}
-
-function htmlGalerie(p) {
-  const ms = mediasDe(p);
-  if (!ms.length) return "";
-  const points =
-    ms.length > 1
-      ? '<div class="points">' + ms.map((m, i) => "<span" + (i === 0 ? ' class="actif"' : "") + "></span>").join("") + "</div>"
-      : "";
-  return '<div class="galerie"><div class="rail">' + ms.map((m, i) => htmlMedia(m, i, p)).join("") + "</div>" + points + "</div>";
-}
-
-// Vidéos qui se lancent toutes seules (sans son), se mettent en pause hors écran ; points qui suivent le défilement
-function initialiserGalerie() {
-  const rail = app.querySelector(".rail");
-  if (!rail) return;
-  rail.querySelectorAll("video").forEach((v) => {
-    v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute("playsinline", "");
-    const pr = v.play();
-    if (pr && pr.catch) pr.catch(() => {});
-  });
-  if ("IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entrees) => {
-        entrees.forEach((e) => {
-          const v = e.target.querySelector("video");
-          if (!v) return;
-          if (e.isIntersecting) {
-            const pr = v.play();
-            if (pr && pr.catch) pr.catch(() => {});
-          } else v.pause();
-        });
-      },
-      { root: rail, threshold: 0.6 }
-    );
-    rail.querySelectorAll(".slide").forEach((s) => obs.observe(s));
-  }
-  const points = app.querySelectorAll(".points span");
-  rail.addEventListener(
-    "scroll",
-    () => {
-      const i = Math.round(rail.scrollLeft / (rail.clientWidth || 1));
-      points.forEach((d, k) => d.classList.toggle("actif", k === i));
-    },
-    { passive: true }
-  );
-}
-
-// Page d'accueil : si le produit a une vidéo, la carte la joue (sans son) ; sinon la photo de couverture
-function premiereVideo(p) {
-  return (Array.isArray(p.medias) ? p.medias : []).find((m) => m.type === "video");
-}
-
-function htmlVignette(p) {
-  const v = premiereVideo(p);
-  if (v) {
-    return (
-      '<video class="photo" src="' + esc(encodeURI(v.src)) + '" poster="' + esc(encodeURI(p.image || "")) +
-      '" muted loop playsinline webkit-playsinline preload="none"></video>'
-    );
-  }
-  return '<img class="photo" src="' + esc(p.image) + '" alt="' + esc(p.nom) + '" loading="lazy">';
-}
-
-// Seules les vidéos visibles à l'écran tournent (économise batterie et données)
-function activerVideosListe() {
-  const videos = app.querySelectorAll(".carte video");
-  videos.forEach((v) => {
-    v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute("playsinline", "");
-  });
-  const lire = (v) => {
-    const pr = v.play();
-    if (pr && pr.catch) pr.catch(() => {});
-  };
-  if ("IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entrees) => {
-        entrees.forEach((e) => {
-          if (e.isIntersecting) lire(e.target);
-          else e.target.pause();
-        });
-      },
-      { threshold: 0.4 }
-    );
-    videos.forEach((v) => obs.observe(v));
-  } else {
-    videos.forEach(lire);
-  }
-}
-
-function afficherListe() {
-  vue = "liste";
+// ---------- ACCUEIL ----------
+function afficherAccueil(){
+  vue = "accueil";
   if (tg) tg.BackButton.hide();
-  bouton(panier.length ? "Voir le panier (" + nbArticles() + ")" : null);
-  window.scrollTo(0, 0);
+  app.innerHTML = `
+    <div class="vue visible" id="vue-accueil">
+      <div class="top">
+        <div class="logo-box">${htmlLogo()}</div>
+        <div></div>
+        <button class="btn-rond" id="btnPanier">
+          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          ${nbArticles() ? `<span class="badge">${nbArticles()}</span>` : ""}
+        </button>
+      </div>
+      <div class="onglets">
+        <button class="onglet actif" data-o="produits">Produits</button>
+        <button class="onglet" data-o="categories">Catégories</button>
+        <button class="onglet" data-o="favoris">Favoris</button>
+      </div>
+      <div class="deck-zone"><div class="deck" id="deck"></div></div>
+      <div class="fleches">
+        <button class="fleche" id="prev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="fleche" id="next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="points" id="points"></div>
+      <div class="barre-bas">
+        <button class="bb actif" data-b="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+        <button class="bb" data-b="grille"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+        <button class="bb" data-b="favoris"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
+        <button class="bb" data-b="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></button>
+      </div>
+    </div>`;
 
-  if (produits.length === 0) {
-    app.innerHTML = '<p class="vide">Aucun produit pour le moment.</p>';
+  document.getElementById("btnPanier").onclick = afficherPanier;
+  document.getElementById("prev").onclick = precedent;
+  document.getElementById("next").onclick = suivant;
+  document.querySelectorAll(".onglet").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".onglet").forEach(x => x.classList.remove("actif"));
+    b.classList.add("actif");
+    if (b.dataset.o === "favoris") afficherFavoris();
+    else renderDeck();
+  });
+  document.querySelectorAll(".bb").forEach(b => b.onclick = () => {
+    if (b.dataset.b === "favoris") afficherFavoris();
+    if (b.dataset.b === "accueil") afficherAccueil();
+  });
+
+  indexCarte = 0;
+  renderDeck();
+}
+
+function renderDeck(){
+  const deck = document.getElementById("deck");
+  const points = document.getElementById("points");
+  if (!deck) return;
+  if (!produits.length) {
+    deck.innerHTML = `<p class="vide">Aucun produit pour le moment.</p>`;
+    points.innerHTML = "";
     return;
   }
+  const total = produits.length;
+  const actif = produits[indexCarte];
+  const gauche = produits[(indexCarte - 1 + total) % total];
+  const droite = produits[(indexCarte + 1) % total];
 
-  app.innerHTML =
-    '<div class="pilule" id="pilule"><div class="fond"></div>' + htmlLogo("", LOGO) + "</div>" +
-    '<h1 class="titre-gta">' + esc(TITRE) + "</h1>" +
-    '<p class="sous-titre">' + esc(SOUS_TITRE) + "</p>" +
-    '<div class="grille">' +
-    produits
-      .map(
-        (p) => `
-      <div class="carte" data-id="${p.id}">
-        ${htmlVignette(p)}
-        <div class="infos">
+  const carte = (p, cls, estActive) => `
+    <div class="carte ${cls}" data-id="${p.id}">
+      <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
+      ${estActive ? `<div class="badge-nouveau">Nouveau</div>` : ""}
+      <button class="coeur ${favoris.includes(p.id) ? "actif" : ""}" data-id="${p.id}">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>
+      </button>
+      <div class="infos">
+        <div>
           <div class="nom">${esc(p.nom)}</div>
           <div class="prix">dès ${esc(optionsDe(p)[0].prix)}</div>
         </div>
-      </div>`
-      )
-      .join("") +
-    "</div>";
-
-  app.querySelectorAll(".carte").forEach((c) => {
-    c.addEventListener("click", () => afficherDetail(Number(c.dataset.id)));
-  });
-
-  activerVideosListe();
-}
-
-function afficherDetail(id) {
-  const p = produits.find((x) => x.id === id);
-  if (!p) return;
-  const opts = optionsDe(p);
-  vue = "detail";
-  produitCourant = p;
-  choix = 0;
-  window.scrollTo(0, 0);
-
-  app.innerHTML = `
-    <div class="detail">
-      ${htmlGalerie(p)}
-      <h1>${esc(p.nom)}</h1>
-      <div class="prix" id="prix-choisi">${esc(opts[0].prix)}</div>
-      <div class="options">
-        ${opts
-          .map(
-            (o, i) => `
-          <button class="option${i === 0 ? " actif" : ""}" data-i="${i}">
-            <span class="o-prix">${esc(o.prix)}</span>
-            <span class="o-poids">${esc(o.poids)}</span>
-          </button>`
-          )
-          .join("")}
+        <button class="btn-plus" data-id="${p.id}">+</button>
       </div>
-      <p>${esc(p.description)}</p>
     </div>`;
 
-  app.querySelectorAll(".option").forEach((b) => {
-    b.addEventListener("click", () => {
-      app.querySelectorAll(".option").forEach((x) => x.classList.remove("actif"));
-      b.classList.add("actif");
-      choix = Number(b.dataset.i);
-      document.getElementById("prix-choisi").textContent = opts[choix].prix;
-    });
+  deck.innerHTML =
+    carte(actif, "active", true) +
+    (total > 1 ? carte(gauche, "gauche", false) : "") +
+    (total > 2 ? carte(droite, "droite", false) : "");
+
+  points.innerHTML = produits.map((_, i) => `<span class="${i === indexCarte ? "actif" : ""}"></span>`).join("");
+
+  deck.querySelectorAll(".btn-plus").forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    afficherFiche(Number(b.dataset.id));
+  });
+  deck.querySelectorAll(".coeur").forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const id = Number(b.dataset.id);
+    if (favoris.includes(id)) favoris = favoris.filter(x => x !== id);
+    else favoris.push(id);
+    localStorage.setItem("favoris", JSON.stringify(favoris));
+    renderDeck();
   });
 
-  initialiserGalerie();
-
-  if (tg) tg.BackButton.show();
-  bouton("Ajouter au panier");
+  // swipe tactile
+  let sx = 0, dx = 0, drag = false;
+  deck.onpointerdown = (e) => { drag = true; sx = e.clientX; dx = 0; };
+  deck.onpointermove = (e) => { if (!drag) return; dx = e.clientX - sx; };
+  deck.onpointerup = () => {
+    if (!drag) return;
+    drag = false;
+    if (dx < -50) suivant();
+    else if (dx > 50) precedent();
+  };
 }
 
-function ajouterAuPanier() {
-  const p = produitCourant;
-  const o = optionsDe(p)[choix];
-  const ligne = panier.find((l) => l.id === p.id && l.poids === o.poids);
-  if (ligne) ligne.qte++;
-  else panier.push({ id: p.id, nom: p.nom, prix: o.prix, poids: o.poids, qte: 1 });
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-  afficherListe();
+function suivant(){
+  if (indexCarte < produits.length - 1) indexCarte++;
+  else indexCarte = 0;
+  renderDeck();
+}
+function precedent(){
+  if (indexCarte > 0) indexCarte--;
+  else indexCarte = produits.length - 1;
+  renderDeck();
 }
 
-function afficherPanier(maj) {
-  vue = "panier";
-  if (tg) tg.BackButton.show();
-  if (!maj) window.scrollTo(0, 0);
-
-  if (panier.length === 0) {
-    bouton(null);
-    app.innerHTML = '<h1>Panier</h1><p class="vide">Ton panier est vide.</p>';
+function afficherFavoris(){
+  const favs = produits.filter(p => favoris.includes(p.id));
+  if (!favs.length) {
+    app.innerHTML = `<div class="vue visible"><p class="vide">Aucun favori pour l'instant.</p></div>`;
     return;
   }
+  const tmp = produits;
+  produits = favs;
+  indexCarte = 0;
+  afficherAccueil();
+  produits = tmp;
+}
 
-  // En dessous du minimum : retrait sur place uniquement
-  if (totalPanier() < MIN_LIVRAISON) {
-    if (!infos.surPlace) infos.autoPlace = true;
-    infos.surPlace = true;
-    infos.heureOn = false;
-  } else if (infos.autoPlace) {
-    infos.surPlace = false;
-    infos.autoPlace = false;
-  }
-
-  app.innerHTML =
-    "<h1>Panier</h1>" +
-    panier
-      .map(
-        (l, i) => `
-      <div class="ligne">
-        <div>
-          <div class="nom">${esc(l.nom)}</div>
-          <div class="l-poids">${esc(l.poids)} · ${esc(l.prix)}</div>
+// ---------- FICHE PRODUIT ----------
+function afficherFiche(id){
+  const p = produits.find(x => x.id === id);
+  if (!p) return;
+  produitCourant = p;
+  choix = 0;
+  vue = "fiche";
+  if (tg) tg.BackButton.show();
+  const opts = optionsDe(p);
+  app.innerHTML = `
+    <div class="vue visible">
+      <div class="fiche">
+        <button class="fiche-retour" id="retourFiche"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <img class="fiche-photo" src="${esc(p.image)}" alt="${esc(p.nom)}">
+        <div class="fiche-contenu">
+          <div class="fiche-nom">${esc(p.nom)}</div>
+          <div class="fiche-prix" id="prixAffiche">${esc(opts[0].prix)}</div>
+          <div class="options">
+            ${opts.map((o,i)=>`<button class="option${i===0?" actif":""}" data-i="${i}"><span class="op">${esc(o.prix)}</span><span class="ow">${esc(o.poids)}</span></button>`).join("")}
+          </div>
+          <div class="fiche-desc">${esc(p.description)}</div>
+          <button class="btn-ajouter" id="btnAjouter">Ajouter au panier</button>
         </div>
-        <div class="qte">
-          <button data-a="moins" data-i="${i}">−</button>
-          <span>${l.qte}</span>
-          <button data-a="plus" data-i="${i}">+</button>
+      </div>
+    </div>`;
+  document.getElementById("retourFiche").onclick = afficherAccueil;
+  app.querySelectorAll(".option").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".option").forEach(x => x.classList.remove("actif"));
+    b.classList.add("actif");
+    choix = Number(b.dataset.i);
+    document.getElementById("prixAffiche").textContent = opts[choix].prix;
+  });
+  document.getElementById("btnAjouter").onclick = () => {
+    const o = opts[choix];
+    const ligne = panier.find(l => l.id === p.id && l.poids === o.poids);
+    if (ligne) ligne.qte++;
+    else panier.push({ id: p.id, nom: p.nom, image: p.image, prix: o.prix, poids: o.poids, qte: 1 });
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    afficherPanier();
+  };
+}
+
+// ---------- PANIER ----------
+function afficherPanier(){
+  vue = "panier";
+  if (tg) tg.BackButton.show();
+  if (!panier.length) {
+    app.innerHTML = `
+      <div class="vue visible">
+        <div class="p-header">
+          <button class="p-btn" id="retourPanier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="p-brand"><div class="b1"><span class="feuille">🌿</span>${NOM_BOUTIQUE}</div><div class="b2">${SOUS_NOM}</div></div>
+          <button class="p-btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
         </div>
-      </div>`
-      )
-      .join("") +
-    '<div class="total"><span>Total</span><span>' + euros(totalPanier()) + "</span></div>" +
-    noteLivraison() +
-    `<div class="form">
-  <input id="ville" type="text" placeholder="Adresse" autocomplete="street-address">
-  <input id="dept" type="text" placeholder="Département" inputmode="numeric">
-  <input id="tel" type="tel" placeholder="Numéro de téléphone" autocomplete="tel">
-</div>
-<div class="coches">
-  <label class="coche"><input type="checkbox" id="heure-on"><span>Heure précise</span></label>
-  <label class="coche"><input type="checkbox" id="sur-place"><span>Sur place</span></label>
-</div>
-<select id="heure" class="champ-heure">${optionsHeure()}</select>`;
-
-  ["ville", "dept", "tel"].forEach((k) => {
-    const champ = document.getElementById(k);
-    champ.value = infos[k];
-    champ.addEventListener("input", () => { infos[k] = champ.value; });
-  });
-
-  const livraisonOk = totalPanier() >= MIN_LIVRAISON;
-  const cHeure = document.getElementById("heure-on");
-  const cPlace = document.getElementById("sur-place");
-  const selHeure = document.getElementById("heure");
-  const blocForm = app.querySelector(".form");
-
-  // "Sur place" : adresse, département, téléphone et heure deviennent inutiles
-  function majChamps() {
-    blocForm.classList.toggle("inactif", infos.surPlace);
-    blocForm.querySelectorAll("input").forEach((i) => { i.disabled = infos.surPlace; });
-    selHeure.style.display = infos.heureOn && !infos.surPlace ? "block" : "none";
+        <p class="vide">Ton panier est vide.</p>
+      </div>`;
+    document.getElementById("retourPanier").onclick = afficherAccueil;
+    return;
   }
+  const total = totalPanier();
+  app.innerHTML = `
+    <div class="vue visible">
+      <div class="p-header">
+        <button class="p-btn" id="retourPanier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="p-brand"><div class="b1"><span class="feuille">🌿</span>${NOM_BOUTIQUE}</div><div class="b2">${SOUS_NOM}</div></div>
+        <button class="p-btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+      </div>
+      <div class="p-titre">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+        <h1>Mon panier</h1>
+      </div>
+      ${panier.map((l,i)=>`
+        <div class="carte-ligne">
+          <img class="vignette" src="${esc(l.image)}" alt="">
+          <div class="l-info">
+            <div class="l-nom">${esc(l.nom)}</div>
+            <div class="l-poids">${esc(l.poids)}</div>
+            <div class="l-prix">${esc(l.prix)}</div>
+          </div>
+          <div class="qte">
+            <button data-a="moins" data-i="${i}">−</button>
+            <span>${l.qte}</span>
+            <button data-a="plus" data-i="${i}">+</button>
+          </div>
+        </div>`).join("")}
+      <div class="bloc-total">
+        <div class="l1"><b>Total</b><span>${euros(total)}</span></div>
+        <div class="l2">Commande minimale pour la livraison : ${MIN_LIVRAISON} €</div>
+      </div>
+      <div class="sec-titre">
+        <svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Informations de livraison
+      </div>
+      <div class="champ"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><input id="ville" type="text" placeholder="Adresse complète" value="${esc(infos.ville)}"></div>
+      <div class="champ"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><input id="dept" type="text" placeholder="Ville / Département" value="${esc(infos.dept)}"></div>
+      <div class="champ"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><input id="tel" type="tel" placeholder="Numéro de téléphone" value="${esc(infos.tel)}"></div>
+      <div class="choix2">
+        <button class="choix ${!infos.surPlace?"actif":""}" id="btnLivraison">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+          Livraison
+          ${!infos.surPlace?`<span class="rond">✓</span>`:""}
+        </button>
+        <button class="choix ${infos.surPlace?"actif":""}" id="btnRetrait">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 11H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+          Retrait en boutique
+        </button>
+      </div>
+      <button class="creneau" id="btnCreneau">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Créneau de livraison (facultatif)
+        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="btn-valider" id="btnValider">Valider ma commande <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+    </div>`;
 
-  cHeure.checked = infos.heureOn;
-  cPlace.checked = infos.surPlace;
-  cHeure.disabled = !livraisonOk;
-  cPlace.disabled = !livraisonOk;
-  majChamps();
-
-  // On ne peut choisir que l'un des deux : "Heure précise" ou "Sur place"
-  cHeure.addEventListener("change", () => {
-    infos.heureOn = cHeure.checked;
-    if (infos.heureOn) {
-      infos.surPlace = false;
-      infos.autoPlace = false;
-      cPlace.checked = false;
-    }
-    majChamps();
+  document.getElementById("retourPanier").onclick = afficherAccueil;
+  ["ville","dept","tel"].forEach(k=>{
+    const el = document.getElementById(k);
+    if (el) el.oninput = () => { infos[k] = el.value; };
   });
-  cPlace.addEventListener("change", () => {
-    infos.surPlace = cPlace.checked;
-    infos.autoPlace = false;
-    if (infos.surPlace) {
-      infos.heureOn = false;
-      cHeure.checked = false;
-    }
-    majChamps();
+  document.getElementById("btnLivraison").onclick = () => { infos.surPlace = false; infos.autoPlace = false; afficherPanier(); };
+  document.getElementById("btnRetrait").onclick = () => { infos.surPlace = true; infos.autoPlace = false; afficherPanier(); };
+  document.getElementById("btnCreneau").onclick = () => {
+    const h = prompt("Créneau souhaité (ex: 18h00)");
+    if (h) infos.heure = h;
+  };
+  app.querySelectorAll(".qte button").forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.i);
+    if (b.dataset.a === "plus") panier[i].qte++;
+    else { panier[i].qte--; if (panier[i].qte <= 0) panier.splice(i,1); }
+    afficherPanier();
   });
-  selHeure.addEventListener("change", () => { infos.heure = selHeure.value; });
-
-  app.querySelectorAll(".qte button").forEach((b) => {
-    b.addEventListener("click", () => {
-      const i = Number(b.dataset.i);
-      if (b.dataset.a === "plus") panier[i].qte++;
-      else {
-        panier[i].qte--;
-        if (panier[i].qte <= 0) panier.splice(i, 1);
-      }
-      afficherPanier(true);
-    });
-  });
-
-  bouton("Envoyer ma commande");
+  document.getElementById("btnValider").onclick = envoyerCommande;
 }
 
-function envoyerCommande() {
-  const place = infos.surPlace;
-
-  if (!place) {
-    if (totalPanier() < MIN_LIVRAISON) {
-      alerte("La livraison commence à " + euros(MIN_LIVRAISON) + ". En dessous, choisis « Sur place ».");
-      return;
-    }
-    if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) {
-      alerte("Merci de remplir ton adresse, ton département et ton numéro de téléphone.");
-      return;
-    }
-    if (infos.heureOn) {
-      if (!infos.heure) {
-        alerte("Choisis une heure ou décoche « Heure précise ».");
-        return;
-      }
-      if (!creneaux().includes(infos.heure)) {
-        alerte("Cette heure est déjà passée, choisis-en une autre.");
-        infos.heure = "";
-        afficherPanier(true);
-        return;
-      }
-    }
+function envoyerCommande(){
+  if (!infos.surPlace) {
+    if (totalPanier() < MIN_LIVRAISON) return alerte(`La livraison commence à ${euros(MIN_LIVRAISON)}. Choisis « Retrait en boutique ».`);
+    if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) return alerte("Merci de remplir adresse, ville/département et téléphone.");
   }
-
-  const lignes = panier.map(
-    (l) => "- " + l.qte + " x " + l.nom + " (" + l.poids + ") : " + euros(nombre(l.prix) * l.qte)
-  );
-  let texte =
-    "Bonjour, je souhaite commander :\n" +
-    lignes.join("\n") +
-    "\nTotal : " +
-    euros(totalPanier());
-
-  if (place) {
-    texte += "\n\nSur place : oui";
-  } else {
-    texte +=
-      "\n\nAdresse : " + infos.ville.trim() +
-      "\nDépartement : " + infos.dept.trim() +
-      "\nTéléphone : " + infos.tel.trim() +
-      (infos.heureOn ? "\nHeure : " + infos.heure.replace(":", "h") : "");
-  }
-
-  const lien = "https://t.me/" + PSEUDO_TELEGRAM + "?text=" + encodeURIComponent(texte);
-  if (tg) tg.openTelegramLink(lien);
-  else window.open(lien, "_blank");
+  const lignes = panier.map(l => `- ${l.qte} x ${l.nom} (${l.poids}) : ${euros(nombre(l.prix)*l.qte)}`);
+  let texte = `Bonjour, je souhaite commander :\n${lignes.join("\n")}\nTotal : ${euros(totalPanier())}`;
+  if (infos.surPlace) texte += "\n\nRetrait en boutique : oui";
+  else texte += `\n\nAdresse : ${infos.ville.trim()}\nVille / Département : ${infos.dept.trim()}\nTéléphone : ${infos.tel.trim()}` + (infos.heure ? `\nCréneau : ${infos.heure}` : "");
+  const lien = `https://t.me/${PSEUDO_TELEGRAM}?text=${encodeURIComponent(texte)}`;
+  if (tg) tg.openTelegramLink(lien); else window.open(lien, "_blank");
 }
 
-function actionPrincipale() {
-  if (vue === "liste") afficherPanier(false);
-  else if (vue === "detail") ajouterAuPanier();
-  else if (vue === "panier") envoyerCommande();
-}
-
-if (tg) {
-  tg.BackButton.onClick(afficherListe);
-}
-
-/* ---------- Code d'accès à l'entrée de la boutique ---------- */
-
+// ---------- CODE D'ACCÈS ----------
 const CLE_JETON = "acces_jeton";
 const CLE_ACTIF = "acces_actif";
-const LETTRES_TOUCHES = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
-
-function lireLocal(cle) {
+const LETTRES = {2:"ABC",3:"DEF",4:"GHI",5:"JKL",6:"MNO",7:"PQRS",8:"TUV",9:"WXYZ"};
+function lireLocal(c){try{return localStorage.getItem(c)}catch(e){return null}}
+function ecrireLocal(c,v){try{if(v===null)localStorage.removeItem(c);else localStorage.setItem(c,v)}catch(e){}}
+async function appelAcces(methode, corps){
+  const ctrl = new AbortController();
+  const min = setTimeout(()=>ctrl.abort(), 8000);
   try {
-    return localStorage.getItem(cle);
-  } catch (e) {
-    return null;
-  }
-}
-
-function ecrireLocal(cle, valeur) {
-  try {
-    if (valeur === null) localStorage.removeItem(cle);
-    else localStorage.setItem(cle, valeur);
-  } catch (e) {}
-}
-
-async function appelAcces(methode, corps) {
-  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const minuteur = setTimeout(() => {
-    if (ctrl) ctrl.abort();
-  }, 8000);
-  try {
-    const r = await fetch(URL_BOT + "/acces", {
-      method: methode,
-      headers: corps ? { "Content-Type": "application/json" } : undefined,
-      body: corps ? JSON.stringify(corps) : undefined,
-      signal: ctrl ? ctrl.signal : undefined,
-    });
+    const r = await fetch(URL_BOT + "/acces", {method:methode, headers:corps?{"Content-Type":"application/json"}:undefined, body:corps?JSON.stringify(corps):undefined, signal:ctrl.signal});
     return await r.json();
-  } finally {
-    clearTimeout(minuteur);
-  }
+  } finally { clearTimeout(min); }
 }
+function haptique(type){try{if(!tg||!tg.HapticFeedback)return;if(type==="touche")tg.HapticFeedback.impactOccurred("light");else tg.HapticFeedback.notificationOccurred(type)}catch(e){}}
 
-function haptique(type) {
-  try {
-    if (!tg || !tg.HapticFeedback) return;
-    if (type === "touche") tg.HapticFeedback.impactOccurred("light");
-    else tg.HapticFeedback.notificationOccurred(type);
-  } catch (e) {}
-}
-
-function retirerOverlay() {
-  const ancien = document.getElementById("acces");
-  if (ancien && ancien.remove) ancien.remove();
-}
-
-function creerOverlay(html) {
-  retirerOverlay();
-  const ov = document.createElement("div");
-  ov.id = "acces";
-  ov.className = "acces";
-  ov.innerHTML = html;
-  document.body.appendChild(ov);
-  return ov;
-}
-
-function htmlClavier() {
-  const touche = (n) =>
-    '<button type="button" class="touche" data-k="' + n + '"><span class="chiffre">' + n +
-    '</span><span class="lettres">' + (LETTRES_TOUCHES[n] || "") + "</span></button>";
-  return (
-    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(touche).join("") +
-    '<span class="touche vide"></span>' + touche(0) +
-    '<button type="button" class="touche eff" data-k="eff" aria-label="Effacer">⌫</button>'
-  );
-}
-
-// Clavier à chiffres ; la promesse se termine quand le bon code est saisi
-function ecranCode(longueur) {
-  return new Promise((resolve) => {
-    let saisie = "";
-    let bloque = false;
-    const ov = creerOverlay(
-      '<div class="acces-bloc">' +
-        htmlLogo("acces-logo", LOGO_CODE) +
-        '<p class="acces-titre">Entre ton code</p>' +
-        '<div class="acces-points">' + '<span class="pt"></span>'.repeat(longueur) + "</div>" +
-        '<p class="acces-msg"></p>' +
-        '<div class="acces-clavier">' + htmlClavier() + "</div></div>"
-    );
+function ecranCode(longueur){
+  return new Promise(resolve => {
+    let saisie = "", bloque = false;
+    const html = `
+      <div class="acces" id="acces">
+        <div class="acces-bloc">
+          <img class="acces-logo" src="${LOGO}" alt="logo" onerror="this.style.display='none'">
+          <p class="acces-titre">Entre ton code</p>
+          <div class="acces-points">${"<span class='pt'></span>".repeat(longueur)}</div>
+          <p class="acces-msg"></p>
+          <div class="acces-clavier">
+            ${[1,2,3,4,5,6,7,8,9].map(n=>`
+              <button type="button" class="touche" data-k="${n}">
+                <span class="chiffre">${n}</span>
+                <span class="lettres">${LETTRES[n]||""}</span>
+              </button>`).join("")}
+            <span class="touche vide"></span>
+            <button type="button" class="touche" data-k="0">
+              <span class="chiffre">0</span>
+              <span class="lettres"></span>
+            </button>
+            <button type="button" class="touche eff" data-k="eff" aria-label="Effacer">⌫</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+    const ov = document.getElementById("acces");
     const points = ov.querySelectorAll(".pt");
     const msg = ov.querySelector(".acces-msg");
     const grille = ov.querySelector(".acces-points");
-    const maj = () => points.forEach((p, i) => p.classList.toggle("plein", i < saisie.length));
+    const maj = () => points.forEach((p,i)=>p.classList.toggle("plein", i<saisie.length));
 
-    const fermer = () => {
-      document.removeEventListener("keydown", auClavier);
-      retirerOverlay();
-    };
-
-    async function valider() {
+    async function valider(){
       bloque = true;
       let r;
-      try {
-        r = await appelAcces("POST", { code: saisie, initData: tg && tg.initData ? tg.initData : "" });
-      } catch (e) {
-        msg.textContent = "Connexion impossible, réessaie.";
-        saisie = "";
-        maj();
-        bloque = false;
-        return;
-      }
-      if (r && r.ok) {
+      try { r = await appelAcces("POST", { code: saisie, initData: tg && tg.initData ? tg.initData : "" }); }
+      catch(e){ msg.textContent = "Connexion impossible, réessaie."; saisie=""; maj(); bloque=false; return; }
+      if (r && r.ok){
         ecrireLocal(CLE_JETON, r.jeton || null);
         haptique("success");
-        fermer();
+        ov.remove();
         resolve(true);
         return;
       }
       haptique("error");
       grille.classList.add("secoue");
-      setTimeout(() => grille.classList.remove("secoue"), 500);
-      saisie = "";
-      maj();
-      if (r && r.verrouille) {
-        msg.textContent = "Trop d'essais. Réessaie dans " + (r.minutes || 15) + " min.";
+      setTimeout(()=>grille.classList.remove("secoue"), 500);
+      saisie = ""; maj();
+      if (r && r.verrouille){
+        msg.textContent = "Trop d'essais. Réessaie dans " + (r.minutes||15) + " min.";
         ov.classList.add("verrou");
-        setTimeout(() => {
-          ov.classList.remove("verrou");
-          bloque = false;
-        }, 30000);
+        setTimeout(()=>{ ov.classList.remove("verrou"); bloque=false; }, 30000);
         return;
       }
-      msg.textContent = "Code incorrect" + (r && typeof r.restant === "number" ? " — " + r.restant + " essai(s) restant(s)" : "");
+      msg.textContent = "Code incorrect" + (r && typeof r.restant==="number" ? " — " + r.restant + " essai(s) restant(s)" : "");
       bloque = false;
     }
 
-    function appuyer(k) {
+    function appuyer(k){
       if (bloque) return;
       haptique("touche");
       msg.textContent = "";
-      if (k === "eff") saisie = saisie.slice(0, -1);
+      if (k === "eff") saisie = saisie.slice(0,-1);
       else if (saisie.length < longueur) saisie += k;
       maj();
       if (saisie.length === longueur) valider();
     }
 
-    function auClavier(e) {
+    ov.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>appuyer(b.dataset.k));
+    document.addEventListener("keydown", function f(e){
+      if (!document.getElementById("acces")) { document.removeEventListener("keydown", f); return; }
       if (/^\d$/.test(e.key)) appuyer(e.key);
       else if (e.key === "Backspace") appuyer("eff");
-    }
-
-    ov.querySelectorAll("[data-k]").forEach((b) => {
-      b.addEventListener("click", () => appuyer(b.dataset.k));
-      b.addEventListener("touchstart", () => b.classList.add("press"), { passive: true });
-      b.addEventListener("touchend", () => b.classList.remove("press"), { passive: true });
-      b.addEventListener("touchcancel", () => b.classList.remove("press"), { passive: true });
     });
-    document.addEventListener("keydown", auClavier);
   });
 }
 
-function ecranErreurAcces() {
-  return new Promise((resolve) => {
-    const ov = creerOverlay(
-      '<div class="acces-bloc">' + htmlLogo("acces-logo", LOGO_CODE) +
-        '<p class="acces-titre">Connexion impossible</p>' +
-        '<p class="acces-msg">Vérifie ta connexion puis réessaie.</p>' +
-        '<button type="button" class="acces-reessayer">Réessayer</button></div>'
-    );
-    ov.querySelector(".acces-reessayer").addEventListener("click", async () => {
-      retirerOverlay();
+function ecranErreurAcces(){
+  return new Promise(resolve=>{
+    document.body.insertAdjacentHTML("beforeend", `
+      <div class="acces" id="acces">
+        <div class="acces-bloc">
+          <img class="acces-logo" src="${LOGO}" alt="logo" onerror="this.style.display='none'">
+          <p class="acces-titre">Connexion impossible</p>
+          <p class="acces-msg">Vérifie ta connexion puis réessaie.</p>
+          <button class="acces-reessayer">Réessayer</button>
+        </div>
+      </div>`);
+    document.querySelector(".acces-reessayer").onclick = async ()=>{
+      document.getElementById("acces").remove();
       resolve(await verifierAcces());
-    });
+    };
   });
 }
 
-// true = la boutique peut s'afficher
-async function verifierAcces() {
+async function verifierAcces(){
   let info;
-  try {
-    info = await appelAcces("GET");
-  } catch (e) {
-    // Bot injoignable : si on sait que la boutique est protégée on attend, sinon on ouvre
-    return lireLocal(CLE_ACTIF) === "1" ? ecranErreurAcces() : true;
-  }
-  ecrireLocal(CLE_ACTIF, info && info.actif ? "1" : "0");
-  if (!info || !info.actif) {
-    ecrireLocal(CLE_JETON, null);
-    return true;
-  }
+  try { info = await appelAcces("GET"); }
+  catch(e){ return lireLocal(CLE_ACTIF)==="1" ? ecranErreurAcces() : true; }
+  ecrireLocal(CLE_ACTIF, info&&info.actif?"1":"0");
+  if (!info || !info.actif){ ecrireLocal(CLE_JETON,null); return true; }
   const jeton = lireLocal(CLE_JETON);
-  if (jeton) {
-    try {
-      const r = await appelAcces("POST", { jeton });
-      if (r && r.ok) return true;
-      ecrireLocal(CLE_JETON, null);
-    } catch (e) {
-      return ecranErreurAcces();
-    }
+  if (jeton){
+    try { const r = await appelAcces("POST", {jeton}); if (r&&r.ok) return true; ecrireLocal(CLE_JETON,null); }
+    catch(e){ return ecranErreurAcces(); }
   }
   return ecranCode(info.longueur || 4);
 }
 
-// Le logo rétrécit en douceur pendant le scroll (valeur --p de 0 à 1)
-let rafEnCours = false;
-window.addEventListener(
-  "scroll",
-  () => {
-    if (rafEnCours) return;
-    rafEnCours = true;
-    requestAnimationFrame(() => {
-      rafEnCours = false;
-      const el = document.getElementById("pilule");
-      if (el) el.style.setProperty("--p", Math.min(Math.max(window.scrollY / 110, 0), 1));
-    });
-  },
-  { passive: true }
-);
-
-function chargerBoutique() {
-  fetch("products.json?t=" + Date.now())
-    .then((r) => r.json())
-    .then((data) => {
-      produits = data;
-      afficherListe();
-    })
-    .catch((e) => {
-      app.innerHTML =
-        '<p class="vide">Impossible de charger les produits.<br><small>' +
-        esc(e && e.message) +
-        "</small></p>";
-    });
+// ---------- CHARGEMENT ----------
+function chargerBoutique(){
+  fetch("products.json?t="+Date.now())
+    .then(r=>r.json())
+    .then(data=>{ produits = data; afficherAccueil(); })
+    .catch(e=>{ app.innerHTML = `<p class="vide">Impossible de charger les produits.<br><small>${esc(e&&e.message)}</small></p>`; });
 }
 
-verifierAcces().then((ouvert) => {
-  if (ouvert) chargerBoutique();
-});
+if (tg) tg.BackButton.onClick(afficherAccueil);
+
+verifierAcces().then(ouvert => { if (ouvert) chargerBoutique(); });
