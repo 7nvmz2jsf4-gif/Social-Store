@@ -19,5 +19,21 @@
       }
     ],
     "medias": []
+  },
+  {
+    "id": 4,
+    "nom": "test option",
+    "image": "coming-soon.png.PNG",
+    "description": "test voir les cliques opérationnel",
+    "options": [
+      {
+        "prix": "20 €",
+        "poids": "2g"
+      },
+      {
+        "prix": "30 €",
+        "poids": "3g"
+      }
+    ]
   }
 ]
