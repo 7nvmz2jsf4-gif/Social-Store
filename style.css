@@ -16,9 +16,10 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
 html,body{
   height:100%;
-  background:#020609;
+  background:#020609 url("fond.PNG") center/cover no-repeat fixed;
   color:#fff;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
   overflow-x:hidden;
@@ -127,7 +128,7 @@ html,body{
 .sec-head .voir-tout{color:var(--cyan);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .sec-head .voir-tout svg{width:14px;height:14px;stroke:var(--cyan);fill:none;stroke-width:2.2}
 
-/* ====== DECK 3D FLUIDE iOS ====== */
+/* ====== DECK 3D ====== */
 .deck-zone{
   position:relative;height:320px;perspective:1200px;margin-bottom:14px;
   touch-action:none;
