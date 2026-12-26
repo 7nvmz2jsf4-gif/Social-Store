@@ -24,15 +24,52 @@ let choix = 0;
 let favoris = JSON.parse(localStorage.getItem("favoris") || "[]");
 let infos = { ville: "", dept: "", tel: "", heureOn: false, heure: "", surPlace: false, autoPlace: false };
 
-function esc(t){const d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML;}
-function optionsDe(p){if(Array.isArray(p.options)&&p.options.length)return p.options;return [{prix:p.prix||"",poids:""}];}
-function nombre(prix){return parseFloat(String(prix).replace(",",".").replace(/[^0-9.]/g,""))||0;}
-function euros(n){return n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";}
-function nbArticles(){return panier.reduce((s,l)=>s+l.qte,0);}
-function totalPanier(){return panier.reduce((s,l)=>s+nombre(l.prix)*l.qte,0);}
-function alerte(msg){if(tg&&tg.showAlert)tg.showAlert(msg);else alert(msg);}
-function htmlLogo(){return `<img src="${LOGO}" alt="logo" onerror="this.style.display='none'">`;}
-function haptique(type){try{if(!tg||!tg.HapticFeedback)return;if(type==="touche")tg.HapticFeedback.impactOccurred("light");else tg.HapticFeedback.notificationOccurred(type)}catch(e){}}
+function esc(t){
+  const d = document.createElement("div");
+  d.textContent = t == null ? "" : t;
+  return d.innerHTML;
+}
+
+function optionsDe(p){
+  if (Array.isArray(p.options) && p.options.length) return p.options;
+  return [{ prix: p.prix || "", poids: "" }];
+}
+
+function nombre(prix){
+  return parseFloat(String(prix).replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
+}
+
+function euros(n){
+  return n.toLocaleString("fr-FR", {
+    minimumFractionDigits: n % 1 ? 2 : 0,
+    maximumFractionDigits: 2,
+  }) + " €";
+}
+
+function nbArticles(){
+  return panier.reduce((s, l) => s + l.qte, 0);
+}
+
+function totalPanier(){
+  return panier.reduce((s, l) => s + nombre(l.prix) * l.qte, 0);
+}
+
+function alerte(msg){
+  if (tg && tg.showAlert) tg.showAlert(msg);
+  else alert(msg);
+}
+
+function htmlLogo(){
+  return `<img src="${LOGO}" alt="logo" onerror="this.style.display='none'">`;
+}
+
+function haptique(type){
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (type === "touche") tg.HapticFeedback.impactOccurred("light");
+    else tg.HapticFeedback.notificationOccurred(type);
+  } catch (e) {}
+}
 
 let indexCarte = 0;
 let enMouvement = false;
@@ -153,14 +190,17 @@ function bindBarreBas(){
 function bindHeader(){
   const bp = document.getElementById("btnPanier");
   if (bp) bp.onclick = afficherPanier;
+
   const br = document.getElementById("btnRetour");
   if (br) br.onclick = afficherAccueil;
+
   const bs = document.getElementById("btnRecherche");
   if (bs) bs.onclick = () => {
     const q = prompt("Rechercher un produit");
     if (q) {
       const found = produits.find(p => p.nom.toLowerCase().includes(q.toLowerCase()));
-      if (found) afficherFiche(found.id); else alerte("Aucun produit trouvé.");
+      if (found) afficherFiche(found.id);
+      else alerte("Aucun produit trouvé.");
     }
   };
 }
@@ -170,14 +210,50 @@ function carteHtml(p, role){
   const estActive = role === "active";
   return `
     <div class="carte ${role}" data-id="${p.id}">
+
+      <svg class="vagues-carte" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="cvc1-${p.id}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#087BFF" stop-opacity=".85"/>
+            <stop offset="50%" stop-color="#00DFFF" stop-opacity=".65"/>
+            <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cvc2-${p.id}" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#00FFC2" stop-opacity=".8"/>
+            <stop offset="55%" stop-color="#00DFFF" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cvc3-${p.id}" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C000FF" stop-opacity=".8"/>
+            <stop offset="55%" stop-color="#087BFF" stop-opacity=".5"/>
+            <stop offset="100%" stop-color="#00FFC2" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="cvf-${p.id}" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="18"/>
+          </filter>
+        </defs>
+
+        <g class="vc1" filter="url(#cvf-${p.id})">
+          <path d="M-40,180 C60,120 160,240 260,180 C340,130 420,200 460,170 L460,460 L-40,460 Z" fill="url(#cvc1-${p.id})"/>
+        </g>
+        <g class="vc2" filter="url(#cvf-${p.id})">
+          <path d="M-40,260 C80,200 180,320 300,250 C380,205 440,260 460,240 L460,460 L-40,460 Z" fill="url(#cvc2-${p.id})"/>
+        </g>
+        <g class="vc3" filter="url(#cvf-${p.id})">
+          <path d="M-40,80 C70,40 180,140 290,90 C370,55 430,110 460,90 L460,220 C340,210 240,270 130,220 C40,180 -40,220 -40,220 Z" fill="url(#cvc3-${p.id})"/>
+        </g>
+      </svg>
+
       ${estActive ? `<div class="badge-dispo">En stock</div>` : ""}
       <button class="coeur ${favoris.includes(p.id) ? "actif" : ""}" data-id="${p.id}">
         <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>
       </button>
+
       <div class="photo-wrap">
         <div class="photo-halo"></div>
         <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
       </div>
+
       <div class="infos">
         <div>
           <div class="nom">${esc(p.nom)}</div>
@@ -340,12 +416,15 @@ function suivant(){
   if (enMouvement) return;
   const activeEl = document.querySelector(".carte.active");
   if (!activeEl){ indexCarte = (indexCarte + 1) % produits.length; renderDeck(); return; }
+
   document.querySelectorAll(".carte.gauche, .carte.droite")
     .forEach(c => c.classList.add("hidden-pendant-sortie"));
+
   enMouvement = true;
   activeEl.style.transform = ""; activeEl.style.opacity = ""; activeEl.style.filter = "";
   activeEl.classList.add("sortie-gauche");
   haptique("touche");
+
   setTimeout(() => {
     indexCarte = (indexCarte + 1) % produits.length;
     renderDeck();
@@ -357,12 +436,15 @@ function precedent(){
   if (enMouvement) return;
   const activeEl = document.querySelector(".carte.active");
   if (!activeEl){ indexCarte = (indexCarte - 1 + produits.length) % produits.length; renderDeck(); return; }
+
   document.querySelectorAll(".carte.gauche, .carte.droite")
     .forEach(c => c.classList.add("hidden-pendant-sortie"));
+
   enMouvement = true;
   activeEl.style.transform = ""; activeEl.style.opacity = ""; activeEl.style.filter = "";
   activeEl.classList.add("sortie-droite");
   haptique("touche");
+
   setTimeout(() => {
     indexCarte = (indexCarte - 1 + produits.length) % produits.length;
     renderDeck();
@@ -526,8 +608,10 @@ function envoyerCommande(){
 const CLE_JETON = "acces_jeton";
 const CLE_ACTIF = "acces_actif";
 const LETTRES = {2:"ABC",3:"DEF",4:"GHI",5:"JKL",6:"MNO",7:"PQRS",8:"TUV",9:"WXYZ"};
+
 function lireLocal(c){try{return localStorage.getItem(c)}catch(e){return null}}
 function ecrireLocal(c,v){try{if(v===null)localStorage.removeItem(c);else localStorage.setItem(c,v)}catch(e){}}
+
 async function appelAcces(methode, corps){
   const ctrl = new AbortController();
   const min = setTimeout(()=>ctrl.abort(), 8000);
