@@ -3,7 +3,7 @@ const NOM_BOUTIQUE = "Dr Family";
 const SOUS_NOM = "Boutique officielle";
 const PSEUDO_TELEGRAM = "social04sav";
 const MIN_LIVRAISON = 50;
-const LOGO = "logo.png";          // ton logo (fallback si absent)
+const LOGO = "logo.png";
 const URL_BOT = "https://social-bot.f4bp9h484k.workers.dev";
 // ======================
 
@@ -11,8 +11,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor("#000000");
-  tg.setBackgroundColor("#000000");
+  tg.setHeaderColor("#020609");
+  tg.setBackgroundColor("#020609");
 }
 
 const app = document.getElementById("app");
@@ -32,81 +32,157 @@ function nbArticles(){return panier.reduce((s,l)=>s+l.qte,0);}
 function totalPanier(){return panier.reduce((s,l)=>s+nombre(l.prix)*l.qte,0);}
 function alerte(msg){if(tg&&tg.showAlert)tg.showAlert(msg);else alert(msg);}
 function htmlLogo(){return `<img src="${LOGO}" alt="logo" onerror="this.style.display='none'">`;}
+function haptique(type){try{if(!tg||!tg.HapticFeedback)return;if(type==="touche")tg.HapticFeedback.impactOccurred("light");else tg.HapticFeedback.notificationOccurred(type)}catch(e){}}
 
 let indexCarte = 0;
+let enMouvement = false;
+
+// ---------- HEADER COMMUN ----------
+function headerHtml(avecRecherche, avecRetour){
+  return `
+    <div class="top">
+      ${avecRetour
+        ? `<button class="btn-rond" id="btnRetour"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`
+        : `<div class="logo-box">${htmlLogo()}</div>`}
+      <div></div>
+      ${avecRecherche
+        ? `<button class="btn-rond" id="btnRecherche" aria-label="Recherche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>`
+        : `<div></div>`}
+      <button class="btn-rond" id="btnPanier">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        ${nbArticles() ? `<span class="badge">${nbArticles()}</span>` : ""}
+      </button>
+    </div>`;
+}
 
 // ---------- ACCUEIL ----------
 function afficherAccueil(){
   vue = "accueil";
   if (tg) tg.BackButton.hide();
+
+  const hero = produits[0] || null;
+  const heroImg = hero ? hero.image : "coming-soon.png.PNG";
+  const heroNom = hero ? hero.nom : "Nouveauté";
+  const heroPrix = hero ? optionsDe(hero)[0].prix : "";
+
   app.innerHTML = `
-    <div class="vue visible" id="vue-accueil">
-      <div class="top">
-        <div class="logo-box">${htmlLogo()}</div>
-        <div></div>
-        <button class="btn-rond" id="btnPanier">
-          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          ${nbArticles() ? `<span class="badge">${nbArticles()}</span>` : ""}
-        </button>
+    <div class="vue visible">
+      ${headerHtml(true, false)}
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-txt">
+          <span class="hero-badge">Nouveau</span>
+          <div class="hero-titre">${esc(heroNom)}</div>
+          <div class="hero-sous">Légende. Encore.</div>
+          <button class="hero-btn" id="heroDecouvrir">Découvrir <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="hero-visuel">
+          <img src="${esc(heroImg)}" alt="">
+        </div>
       </div>
-      <div class="onglets">
-        <button class="onglet actif" data-o="produits">Produits</button>
-        <button class="onglet" data-o="categories">Catégories</button>
-        <button class="onglet" data-o="favoris">Favoris</button>
+      <div class="hero-dots"><span class="actif"></span><span></span><span></span><span></span></div>
+
+      <!-- SECTION PRODUITS -->
+      <div class="sec-head">
+        <h2>Nos produits</h2>
+        <span class="voir-tout" id="voirTout">Voir tout <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
       </div>
+
       <div class="deck-zone"><div class="deck" id="deck"></div></div>
+
       <div class="fleches">
         <button class="fleche" id="prev"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button class="fleche" id="next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="points" id="points"></div>
-      <div class="barre-bas">
-        <button class="bb actif" data-b="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
-        <button class="bb" data-b="grille"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
-        <button class="bb" data-b="favoris"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
-        <button class="bb" data-b="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></button>
+
+      <!-- CATÉGORIES -->
+      <div class="categories">
+        <button class="capsule actif"><svg viewBox="0 0 24 24"><path d="M12 3s4 4 4 8a4 4 0 1 1-8 0c0-4 4-8 4-8z"/></svg> Populaires</button>
       </div>
+
+      <!-- BANNIÈRE PROMO -->
+      <div class="promo">
+        <div class="promo-txt">
+          <b>-10% sur ta première commande</b>
+          <span>Bienvenue dans la famille.</span>
+        </div>
+        <div class="promo-visuel">
+          <img src="coming-soon.png.PNG" alt="">
+          <button class="promo-btn"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+
+      ${barreBasHtml("accueil")}
     </div>`;
 
-  document.getElementById("btnPanier").onclick = afficherPanier;
+  bindHeader();
+  document.getElementById("heroDecouvrir").onclick = () => { if (hero) afficherFiche(hero.id); };
+  document.getElementById("voirTout").onclick = () => { indexCarte = 0; renderDeck(); };
   document.getElementById("prev").onclick = precedent;
   document.getElementById("next").onclick = suivant;
-  document.querySelectorAll(".onglet").forEach(b => b.onclick = () => {
-    document.querySelectorAll(".onglet").forEach(x => x.classList.remove("actif"));
-    b.classList.add("actif");
-    if (b.dataset.o === "favoris") afficherFavoris();
-    else renderDeck();
-  });
-  document.querySelectorAll(".bb").forEach(b => b.onclick = () => {
-    if (b.dataset.b === "favoris") afficherFavoris();
-    if (b.dataset.b === "accueil") afficherAccueil();
-  });
 
   indexCarte = 0;
   renderDeck();
+  bindBarreBas();
 }
 
-function renderDeck(){
-  const deck = document.getElementById("deck");
-  const points = document.getElementById("points");
-  if (!deck) return;
-  if (!produits.length) {
-    deck.innerHTML = `<p class="vide">Aucun produit pour le moment.</p>`;
-    points.innerHTML = "";
-    return;
-  }
-  const total = produits.length;
-  const actif = produits[indexCarte];
-  const gauche = produits[(indexCarte - 1 + total) % total];
-  const droite = produits[(indexCarte + 1) % total];
+function barreBasHtml(actif){
+  const items = [
+    { k:"accueil", lbl:"Accueil", ico:`<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>` },
+    { k:"categories", lbl:"Catégories", ico:`<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>` },
+    { k:"favoris", lbl:"Favoris", ico:`<path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/>` },
+    { k:"profil", lbl:"Profil", ico:`<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>` },
+  ];
+  return `<nav class="barre-bas">
+    ${items.map(it=>`
+      <button class="bb ${it.k===actif?"actif":""}" data-b="${it.k}">
+        <svg viewBox="0 0 24 24">${it.ico}</svg>
+        <span>${it.lbl}</span>
+      </button>`).join("")}
+  </nav>`;
+}
 
-  const carte = (p, cls, estActive) => `
-    <div class="carte ${cls}" data-id="${p.id}">
-      <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
-      ${estActive ? `<div class="badge-nouveau">Nouveau</div>` : ""}
+function bindBarreBas(){
+  document.querySelectorAll(".barre-bas .bb").forEach(b=>{
+    b.onclick = () => {
+      const k = b.dataset.b;
+      if (k === "accueil") afficherAccueil();
+      if (k === "favoris") afficherFavoris();
+      if (k === "categories") afficherAccueil();
+    };
+  });
+}
+
+function bindHeader(){
+  const bp = document.getElementById("btnPanier");
+  if (bp) bp.onclick = afficherPanier;
+  const br = document.getElementById("btnRetour");
+  if (br) br.onclick = afficherAccueil;
+  const bs = document.getElementById("btnRecherche");
+  if (bs) bs.onclick = () => {
+    const q = prompt("Rechercher un produit");
+    if (q) {
+      const found = produits.find(p => p.nom.toLowerCase().includes(q.toLowerCase()));
+      if (found) afficherFiche(found.id); else alerte("Aucun produit trouvé.");
+    }
+  };
+}
+
+// ---------- DECK ----------
+function carteHtml(p, role){
+  const estActive = role === "active";
+  return `
+    <div class="carte ${role}" data-id="${p.id}">
+      ${estActive ? `<div class="badge-dispo">En stock</div>` : ""}
       <button class="coeur ${favoris.includes(p.id) ? "actif" : ""}" data-id="${p.id}">
         <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.7 5c2 0 3.6 1.1 4.6 2.6H12c1-1.5 2.6-2.6 4.6-2.6 3.5 0 5.7 3.4 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>
       </button>
+      <div class="photo-wrap">
+        <div class="photo-halo"></div>
+        <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
+      </div>
       <div class="infos">
         <div>
           <div class="nom">${esc(p.nom)}</div>
@@ -115,13 +191,28 @@ function renderDeck(){
         <button class="btn-plus" data-id="${p.id}">+</button>
       </div>
     </div>`;
+}
+
+function renderDeck(){
+  const deck = document.getElementById("deck");
+  const points = document.getElementById("points");
+  if (!deck) return;
+  if (!produits.length){
+    deck.innerHTML = `<p class="vide">Aucun produit pour le moment.</p>`;
+    if (points) points.innerHTML = "";
+    return;
+  }
+  const total = produits.length;
+  const actif = produits[indexCarte];
+  const gauche = produits[(indexCarte - 1 + total) % total];
+  const droite = produits[(indexCarte + 1) % total];
 
   deck.innerHTML =
-    carte(actif, "active", true) +
-    (total > 1 ? carte(gauche, "gauche", false) : "") +
-    (total > 2 ? carte(droite, "droite", false) : "");
+    (total > 2 ? carteHtml(droite, "droite") : "") +
+    (total > 1 ? carteHtml(gauche, "gauche") : "") +
+    carteHtml(actif, "active");
 
-  points.innerHTML = produits.map((_, i) => `<span class="${i === indexCarte ? "actif" : ""}"></span>`).join("");
+  if (points) points.innerHTML = produits.map((_,i)=>`<span class="${i===indexCarte?"actif":""}"></span>`).join("");
 
   deck.querySelectorAll(".btn-plus").forEach(b => b.onclick = (e) => {
     e.stopPropagation();
@@ -133,35 +224,82 @@ function renderDeck(){
     if (favoris.includes(id)) favoris = favoris.filter(x => x !== id);
     else favoris.push(id);
     localStorage.setItem("favoris", JSON.stringify(favoris));
-    renderDeck();
+    b.classList.toggle("actif", favoris.includes(id));
   });
 
-  // swipe tactile
-  let sx = 0, dx = 0, drag = false;
-  deck.onpointerdown = (e) => { drag = true; sx = e.clientX; dx = 0; };
-  deck.onpointermove = (e) => { if (!drag) return; dx = e.clientX - sx; };
-  deck.onpointerup = () => {
-    if (!drag) return;
-    drag = false;
-    if (dx < -50) suivant();
-    else if (dx > 50) precedent();
+  const activeEl = deck.querySelector(".carte.active");
+  if (activeEl) activerSwipe(activeEl);
+}
+
+function activerSwipe(el){
+  let startX=0,startY=0,dx=0,dy=0,drag=false,pid=null;
+  el.onpointerdown = (e) => {
+    if (enMouvement) return;
+    drag=true;pid=e.pointerId;startX=e.clientX;startY=e.clientY;dx=0;dy=0;
+    el.classList.add("drag");
+    el.setPointerCapture?.(pid);
   };
+  el.onpointermove = (e) => {
+    if (!drag || e.pointerId!==pid) return;
+    dx = e.clientX - startX;
+    dy = e.clientY - startY;
+    const rotY = -dx * 0.12;
+    const op = Math.max(0.35, 1 - Math.abs(dx)/380);
+    const flou = Math.min(10, Math.abs(dx)/35);
+    const sc = 1 - Math.min(.12, Math.abs(dx)/1500);
+    el.style.transform = `translate(${dx}px, ${dy*0.2}px) rotateY(${rotY}deg) scale(${sc})`;
+    el.style.opacity = op;
+    el.style.filter = `blur(${flou}px)`;
+  };
+  const fin = () => {
+    if (!drag) return;
+    drag=false;
+    el.classList.remove("drag");
+    el.releasePointerCapture?.(pid);
+    if (dx > 110 || dx < -110){
+      const sortie = dx > 0 ? "sortie-droite" : "sortie-gauche";
+      el.style.transform=""; el.style.opacity=""; el.style.filter="";
+      el.classList.add(sortie);
+      enMouvement = true;
+      haptique("touche");
+      setTimeout(()=>{
+        if (dx > 0) indexCarte = (indexCarte+1)%produits.length;
+        else indexCarte = (indexCarte-1+produits.length)%produits.length;
+        renderDeck();
+        enMouvement=false;
+      }, 520);
+    } else {
+      el.style.transform=""; el.style.opacity=""; el.style.filter="";
+    }
+  };
+  el.onpointerup = fin;
+  el.onpointercancel = fin;
 }
 
 function suivant(){
-  if (indexCarte < produits.length - 1) indexCarte++;
-  else indexCarte = 0;
-  renderDeck();
+  if (enMouvement) return;
+  const activeEl = document.querySelector(".carte.active");
+  if (!activeEl){ indexCarte=(indexCarte+1)%produits.length; renderDeck(); return; }
+  enMouvement = true;
+  activeEl.style.transform=""; activeEl.style.opacity=""; activeEl.style.filter="";
+  activeEl.classList.add("sortie-gauche");
+  haptique("touche");
+  setTimeout(()=>{ indexCarte=(indexCarte+1)%produits.length; renderDeck(); enMouvement=false; }, 520);
 }
 function precedent(){
-  if (indexCarte > 0) indexCarte--;
-  else indexCarte = produits.length - 1;
-  renderDeck();
+  if (enMouvement) return;
+  const activeEl = document.querySelector(".carte.active");
+  if (!activeEl){ indexCarte=(indexCarte-1+produits.length)%produits.length; renderDeck(); return; }
+  enMouvement = true;
+  activeEl.style.transform=""; activeEl.style.opacity=""; activeEl.style.filter="";
+  activeEl.classList.add("sortie-droite");
+  haptique("touche");
+  setTimeout(()=>{ indexCarte=(indexCarte-1+produits.length)%produits.length; renderDeck(); enMouvement=false; }, 520);
 }
 
 function afficherFavoris(){
   const favs = produits.filter(p => favoris.includes(p.id));
-  if (!favs.length) {
+  if (!favs.length){
     app.innerHTML = `<div class="vue visible"><p class="vide">Aucun favori pour l'instant.</p></div>`;
     return;
   }
@@ -176,9 +314,7 @@ function afficherFavoris(){
 function afficherFiche(id){
   const p = produits.find(x => x.id === id);
   if (!p) return;
-  produitCourant = p;
-  choix = 0;
-  vue = "fiche";
+  produitCourant = p; choix = 0; vue = "fiche";
   if (tg) tg.BackButton.show();
   const opts = optionsDe(p);
   app.innerHTML = `
@@ -209,7 +345,7 @@ function afficherFiche(id){
     const ligne = panier.find(l => l.id === p.id && l.poids === o.poids);
     if (ligne) ligne.qte++;
     else panier.push({ id: p.id, nom: p.nom, image: p.image, prix: o.prix, poids: o.poids, qte: 1 });
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    haptique("success");
     afficherPanier();
   };
 }
@@ -218,27 +354,21 @@ function afficherFiche(id){
 function afficherPanier(){
   vue = "panier";
   if (tg) tg.BackButton.show();
-  if (!panier.length) {
-    app.innerHTML = `
-      <div class="vue visible">
-        <div class="p-header">
-          <button class="p-btn" id="retourPanier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <div class="p-brand"><div class="b1"><span class="feuille">🌿</span>${NOM_BOUTIQUE}</div><div class="b2">${SOUS_NOM}</div></div>
-          <button class="p-btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
-        </div>
-        <p class="vide">Ton panier est vide.</p>
-      </div>`;
+  const header = `
+    <div class="p-header">
+      <button class="p-btn" id="retourPanier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="p-brand"><div class="b1"><span class="feuille">🌿</span>${NOM_BOUTIQUE}</div><div class="b2">${SOUS_NOM}</div></div>
+      <button class="p-btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    </div>`;
+  if (!panier.length){
+    app.innerHTML = `<div class="vue visible">${header}<p class="vide">Ton panier est vide.</p></div>`;
     document.getElementById("retourPanier").onclick = afficherAccueil;
     return;
   }
   const total = totalPanier();
   app.innerHTML = `
     <div class="vue visible">
-      <div class="p-header">
-        <button class="p-btn" id="retourPanier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="p-brand"><div class="b1"><span class="feuille">🌿</span>${NOM_BOUTIQUE}</div><div class="b2">${SOUS_NOM}</div></div>
-        <button class="p-btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
-      </div>
+      ${header}
       <div class="p-titre">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
         <h1>Mon panier</h1>
@@ -286,7 +416,6 @@ function afficherPanier(){
       </button>
       <button class="btn-valider" id="btnValider">Valider ma commande <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
     </div>`;
-
   document.getElementById("retourPanier").onclick = afficherAccueil;
   ["ville","dept","tel"].forEach(k=>{
     const el = document.getElementById(k);
@@ -308,7 +437,7 @@ function afficherPanier(){
 }
 
 function envoyerCommande(){
-  if (!infos.surPlace) {
+  if (!infos.surPlace){
     if (totalPanier() < MIN_LIVRAISON) return alerte(`La livraison commence à ${euros(MIN_LIVRAISON)}. Choisis « Retrait en boutique ».`);
     if (!infos.ville.trim() || !infos.dept.trim() || !infos.tel.trim()) return alerte("Merci de remplir adresse, ville/département et téléphone.");
   }
@@ -334,7 +463,6 @@ async function appelAcces(methode, corps){
     return await r.json();
   } finally { clearTimeout(min); }
 }
-function haptique(type){try{if(!tg||!tg.HapticFeedback)return;if(type==="touche")tg.HapticFeedback.impactOccurred("light");else tg.HapticFeedback.notificationOccurred(type)}catch(e){}}
 
 function ecranCode(longueur){
   return new Promise(resolve => {
@@ -353,10 +481,7 @@ function ecranCode(longueur){
                 <span class="lettres">${LETTRES[n]||""}</span>
               </button>`).join("")}
             <span class="touche vide"></span>
-            <button type="button" class="touche" data-k="0">
-              <span class="chiffre">0</span>
-              <span class="lettres"></span>
-            </button>
+            <button type="button" class="touche" data-k="0"><span class="chiffre">0</span><span class="lettres"></span></button>
             <button type="button" class="touche eff" data-k="eff" aria-label="Effacer">⌫</button>
           </div>
         </div>
@@ -393,7 +518,6 @@ function ecranCode(longueur){
       msg.textContent = "Code incorrect" + (r && typeof r.restant==="number" ? " — " + r.restant + " essai(s) restant(s)" : "");
       bloque = false;
     }
-
     function appuyer(k){
       if (bloque) return;
       haptique("touche");
@@ -403,7 +527,6 @@ function ecranCode(longueur){
       maj();
       if (saisie.length === longueur) valider();
     }
-
     ov.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>appuyer(b.dataset.k));
     document.addEventListener("keydown", function f(e){
       if (!document.getElementById("acces")) { document.removeEventListener("keydown", f); return; }
