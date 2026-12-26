@@ -2,7 +2,7 @@
   {
     "id": 3,
     "nom": "COMING SOON/TEST",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p3-1798295322038.png",
     "description": "TÊTE COMPACT ET EFFET DÉLIRANT ✨😵‍💫",
     "options": [
       {
@@ -18,7 +18,12 @@
         "poids": "13g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p3-1798295322038.png"
+      }
+    ]
   },
   {
     "id": 4,
