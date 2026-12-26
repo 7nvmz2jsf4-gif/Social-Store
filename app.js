@@ -37,7 +37,7 @@ function haptique(type){try{if(!tg||!tg.HapticFeedback)return;if(type==="touche"
 let indexCarte = 0;
 let enMouvement = false;
 
-// ---------- HEADER COMMUN ----------
+// ---------- HEADER ----------
 function headerHtml(avecRecherche, avecRetour){
   return `
     <div class="top">
@@ -63,13 +63,11 @@ function afficherAccueil(){
   const hero = produits[0] || null;
   const heroImg = hero ? hero.image : "coming-soon.png.PNG";
   const heroNom = hero ? hero.nom : "Nouveauté";
-  const heroPrix = hero ? optionsDe(hero)[0].prix : "";
 
   app.innerHTML = `
     <div class="vue visible">
       ${headerHtml(true, false)}
 
-      <!-- HERO -->
       <div class="hero">
         <div class="hero-txt">
           <span class="hero-badge">Nouveau</span>
@@ -83,7 +81,6 @@ function afficherAccueil(){
       </div>
       <div class="hero-dots"><span class="actif"></span><span></span><span></span><span></span></div>
 
-      <!-- SECTION PRODUITS -->
       <div class="sec-head">
         <h2>Nos produits</h2>
         <span class="voir-tout" id="voirTout">Voir tout <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
@@ -97,12 +94,10 @@ function afficherAccueil(){
       </div>
       <div class="points" id="points"></div>
 
-      <!-- CATÉGORIES -->
       <div class="categories">
         <button class="capsule actif"><svg viewBox="0 0 24 24"><path d="M12 3s4 4 4 8a4 4 0 1 1-8 0c0-4 4-8 4-8z"/></svg> Populaires</button>
       </div>
 
-      <!-- BANNIÈRE PROMO -->
       <div class="promo">
         <div class="promo-txt">
           <b>-10% sur ta première commande</b>
@@ -232,69 +227,141 @@ function renderDeck(){
 }
 
 function activerSwipe(el){
-  let startX=0,startY=0,dx=0,dy=0,drag=false,pid=null;
+  let startX = 0, startY = 0, dx = 0, dy = 0;
+  let drag = false, axe = null, pid = null;
+  let tPrecedent = 0, dxPrecedent = 0, vitesse = 0;
+
+  const RUBBER_LIMIT = 120;
+  const RUBBER_FACTOR = 0.35;
+  const SEUIL_SORTIE = 100;
+  const VITESSE_SORTIE = 0.6;
+
   el.onpointerdown = (e) => {
     if (enMouvement) return;
-    drag=true;pid=e.pointerId;startX=e.clientX;startY=e.clientY;dx=0;dy=0;
-    el.classList.add("drag");
+    drag = true; pid = e.pointerId; axe = null;
+    startX = e.clientX; startY = e.clientY;
+    dx = 0; dy = 0;
+    dxPrecedent = 0; vitesse = 0;
+    tPrecedent = performance.now();
     el.setPointerCapture?.(pid);
   };
+
   el.onpointermove = (e) => {
-    if (!drag || e.pointerId!==pid) return;
-    dx = e.clientX - startX;
-    dy = e.clientY - startY;
-    const rotY = -dx * 0.12;
-    const op = Math.max(0.35, 1 - Math.abs(dx)/380);
-    const flou = Math.min(10, Math.abs(dx)/35);
-    const sc = 1 - Math.min(.12, Math.abs(dx)/1500);
-    el.style.transform = `translate(${dx}px, ${dy*0.2}px) rotateY(${rotY}deg) scale(${sc})`;
+    if (!drag || e.pointerId !== pid) return;
+    const x = e.clientX - startX;
+    const y = e.clientY - startY;
+
+    if (axe === null) {
+      if (Math.abs(x) > 6 || Math.abs(y) > 6) {
+        axe = Math.abs(x) > Math.abs(y) ? "h" : "v";
+        if (axe === "h") el.classList.add("drag");
+      }
+    }
+    if (axe === "v") { annuler(); return; }
+    if (axe !== "h") return;
+
+    let dxApplique = x;
+    const abs = Math.abs(x);
+    if (abs > RUBBER_LIMIT) {
+      const signe = Math.sign(x);
+      dxApplique = signe * (RUBBER_LIMIT + (abs - RUBBER_LIMIT) * RUBBER_FACTOR);
+    }
+    dx = dxApplique;
+    dy = 0;
+
+    const now = performance.now();
+    const dt = now - tPrecedent;
+    if (dt > 0) {
+      vitesse = (dx - dxPrecedent) / dt;
+      dxPrecedent = dx;
+      tPrecedent = now;
+    }
+
+    const rotY = -dx * 0.10;
+    const op = Math.max(0.35, 1 - Math.abs(dx) / 420);
+    const sc = 1 - Math.min(.10, Math.abs(dx) / 1600);
+    el.style.transform = `translate3d(${dx}px, 0, 0) rotateY(${rotY}deg) scale(${sc})`;
     el.style.opacity = op;
-    el.style.filter = `blur(${flou}px)`;
   };
-  const fin = () => {
-    if (!drag) return;
-    drag=false;
+
+  const annuler = () => {
+    drag = false;
     el.classList.remove("drag");
     el.releasePointerCapture?.(pid);
-    if (dx > 110 || dx < -110){
-      const sortie = dx > 0 ? "sortie-droite" : "sortie-gauche";
-      el.style.transform=""; el.style.opacity=""; el.style.filter="";
-      el.classList.add(sortie);
+    el.style.transform = "";
+    el.style.opacity = "";
+  };
+
+  const fin = () => {
+    if (!drag) return;
+    drag = false;
+    el.classList.remove("drag");
+    el.releasePointerCapture?.(pid);
+
+    const absDx = Math.abs(dx);
+    const doitSortir = absDx > SEUIL_SORTIE || Math.abs(vitesse) > VITESSE_SORTIE;
+
+    if (doitSortir) {
+      const sens = (dx !== 0 ? Math.sign(dx) : Math.sign(vitesse)) || 1;
+      document.querySelectorAll(".carte.gauche, .carte.droite")
+        .forEach(c => c.classList.add("hidden-pendant-sortie"));
+
+      el.style.transform = "";
+      el.style.opacity = "";
+      el.classList.add(sens > 0 ? "sortie-droite" : "sortie-gauche");
       enMouvement = true;
       haptique("touche");
-      setTimeout(()=>{
-        if (dx > 0) indexCarte = (indexCarte+1)%produits.length;
-        else indexCarte = (indexCarte-1+produits.length)%produits.length;
+
+      setTimeout(() => {
+        if (sens > 0) indexCarte = (indexCarte + 1) % produits.length;
+        else          indexCarte = (indexCarte - 1 + produits.length) % produits.length;
         renderDeck();
-        enMouvement=false;
-      }, 520);
+        enMouvement = false;
+      }, 460);
     } else {
-      el.style.transform=""; el.style.opacity=""; el.style.filter="";
+      el.style.transform = "";
+      el.style.opacity = "";
+      el.style.transition = "transform .38s cubic-bezier(.22,.61,.36,1), opacity .38s cubic-bezier(.22,.61,.36,1)";
+      setTimeout(() => { el.style.transition = ""; }, 380);
     }
   };
+
   el.onpointerup = fin;
   el.onpointercancel = fin;
+  el.onpointerleave = fin;
 }
 
 function suivant(){
   if (enMouvement) return;
   const activeEl = document.querySelector(".carte.active");
-  if (!activeEl){ indexCarte=(indexCarte+1)%produits.length; renderDeck(); return; }
+  if (!activeEl){ indexCarte = (indexCarte + 1) % produits.length; renderDeck(); return; }
+  document.querySelectorAll(".carte.gauche, .carte.droite")
+    .forEach(c => c.classList.add("hidden-pendant-sortie"));
   enMouvement = true;
-  activeEl.style.transform=""; activeEl.style.opacity=""; activeEl.style.filter="";
+  activeEl.style.transform = ""; activeEl.style.opacity = ""; activeEl.style.filter = "";
   activeEl.classList.add("sortie-gauche");
   haptique("touche");
-  setTimeout(()=>{ indexCarte=(indexCarte+1)%produits.length; renderDeck(); enMouvement=false; }, 520);
+  setTimeout(() => {
+    indexCarte = (indexCarte + 1) % produits.length;
+    renderDeck();
+    enMouvement = false;
+  }, 460);
 }
 function precedent(){
   if (enMouvement) return;
   const activeEl = document.querySelector(".carte.active");
-  if (!activeEl){ indexCarte=(indexCarte-1+produits.length)%produits.length; renderDeck(); return; }
+  if (!activeEl){ indexCarte = (indexCarte - 1 + produits.length) % produits.length; renderDeck(); return; }
+  document.querySelectorAll(".carte.gauche, .carte.droite")
+    .forEach(c => c.classList.add("hidden-pendant-sortie"));
   enMouvement = true;
-  activeEl.style.transform=""; activeEl.style.opacity=""; activeEl.style.filter="";
+  activeEl.style.transform = ""; activeEl.style.opacity = ""; activeEl.style.filter = "";
   activeEl.classList.add("sortie-droite");
   haptique("touche");
-  setTimeout(()=>{ indexCarte=(indexCarte-1+produits.length)%produits.length; renderDeck(); enMouvement=false; }, 520);
+  setTimeout(() => {
+    indexCarte = (indexCarte - 1 + produits.length) % produits.length;
+    renderDeck();
+    enMouvement = false;
+  }, 460);
 }
 
 function afficherFavoris(){
