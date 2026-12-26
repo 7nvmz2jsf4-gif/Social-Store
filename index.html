@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dr Family</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 
@@ -29,7 +29,27 @@
       <filter id="flou1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="50"/></filter>
       <filter id="flou2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>
       <filter id="flou3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="70"/></filter>
+
+      <linearGradient id="cvc1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#087BFF" stop-opacity=".85"/>
+        <stop offset="50%" stop-color="#00DFFF" stop-opacity=".65"/>
+        <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="cvc2" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#00FFC2" stop-opacity=".8"/>
+        <stop offset="55%" stop-color="#00DFFF" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="cvc3" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#C000FF" stop-opacity=".8"/>
+        <stop offset="55%" stop-color="#087BFF" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#00FFC2" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="cvf" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="10"/>
+      </filter>
     </defs>
+
     <g class="vague v1" filter="url(#flou3)">
       <path d="M-200,300 C150,100 400,600 700,380 C900,240 1100,500 1300,420 L1300,900 C900,850 600,1100 250,900 C0,760 -200,900 -200,900 Z" fill="url(#g1)"/>
     </g>
@@ -42,6 +62,6 @@
   </svg>
 
   <main id="app"></main>
-  <script src="app.js?v=55"></script>
+  <script src="app.js?v=56"></script>
 </body>
 </html>
