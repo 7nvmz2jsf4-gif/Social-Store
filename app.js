@@ -98,7 +98,7 @@ function afficherAccueil(){
   if (tg) tg.BackButton.hide();
 
   const hero = produits[0] || null;
-  const heroImg = hero ? hero.image : "coming-soon.png.PNG";
+  const heroImg = hero ? hero.image : "";
   const heroNom = hero ? hero.nom : "Nouveauté";
 
   app.innerHTML = `
@@ -113,7 +113,7 @@ function afficherAccueil(){
           <button class="hero-btn" id="heroDecouvrir">Découvrir <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
         </div>
         <div class="hero-visuel">
-          <img src="${esc(heroImg)}" alt="">
+          ${heroImg ? `<img src="${esc(heroImg)}" alt="">` : ""}
         </div>
       </div>
       <div class="hero-dots"><span class="actif"></span><span></span><span></span><span></span></div>
@@ -141,7 +141,6 @@ function afficherAccueil(){
           <span>Bienvenue dans la famille.</span>
         </div>
         <div class="promo-visuel">
-          <img src="coming-soon.png.PNG" alt="">
           <button class="promo-btn"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
         </div>
       </div>
@@ -212,35 +211,14 @@ function carteHtml(p, role){
     <div class="carte ${role}" data-id="${p.id}">
 
       <svg class="vagues-carte" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="cvc1-${p.id}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#087BFF" stop-opacity=".85"/>
-            <stop offset="50%" stop-color="#00DFFF" stop-opacity=".65"/>
-            <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="cvc2-${p.id}" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%" stop-color="#00FFC2" stop-opacity=".8"/>
-            <stop offset="55%" stop-color="#00DFFF" stop-opacity=".55"/>
-            <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="cvc3-${p.id}" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C000FF" stop-opacity=".8"/>
-            <stop offset="55%" stop-color="#087BFF" stop-opacity=".5"/>
-            <stop offset="100%" stop-color="#00FFC2" stop-opacity="0"/>
-          </linearGradient>
-          <filter id="cvf-${p.id}" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="18"/>
-          </filter>
-        </defs>
-
-        <g class="vc1" filter="url(#cvf-${p.id})">
-          <path d="M-40,180 C60,120 160,240 260,180 C340,130 420,200 460,170 L460,460 L-40,460 Z" fill="url(#cvc1-${p.id})"/>
+        <g class="vc1" filter="url(#cvf)">
+          <path d="M-40,180 C60,120 160,240 260,180 C340,130 420,200 460,170 L460,460 L-40,460 Z" fill="url(#cvc1)"/>
         </g>
-        <g class="vc2" filter="url(#cvf-${p.id})">
-          <path d="M-40,260 C80,200 180,320 300,250 C380,205 440,260 460,240 L460,460 L-40,460 Z" fill="url(#cvc2-${p.id})"/>
+        <g class="vc2" filter="url(#cvf)">
+          <path d="M-40,260 C80,200 180,320 300,250 C380,205 440,260 460,240 L460,460 L-40,460 Z" fill="url(#cvc2)"/>
         </g>
-        <g class="vc3" filter="url(#cvf-${p.id})">
-          <path d="M-40,80 C70,40 180,140 290,90 C370,55 430,110 460,90 L460,220 C340,210 240,270 130,220 C40,180 -40,220 -40,220 Z" fill="url(#cvc3-${p.id})"/>
+        <g class="vc3" filter="url(#cvf)">
+          <path d="M-40,80 C70,40 180,140 290,90 C370,55 430,110 460,90 L460,220 C340,210 240,270 130,220 C40,180 -40,220 -40,220 Z" fill="url(#cvc3)"/>
         </g>
       </svg>
 
@@ -251,7 +229,7 @@ function carteHtml(p, role){
 
       <div class="photo-wrap">
         <div class="photo-halo"></div>
-        <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy">
+        <img class="photo" src="${esc(p.image)}" alt="${esc(p.nom)}">
       </div>
 
       <div class="infos">
@@ -726,11 +704,31 @@ async function verifierAcces(){
 }
 
 // ---------- CHARGEMENT ----------
+function prechargerImages(liste){
+  return new Promise(resolve => {
+    let restants = liste.length;
+    if (!restants) return resolve();
+    liste.forEach(p => {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        restants--;
+        if (restants === 0) resolve();
+      };
+      img.src = p.image;
+    });
+  });
+}
+
 function chargerBoutique(){
   fetch("products.json?t="+Date.now())
-    .then(r=>r.json())
-    .then(data=>{ produits = data; afficherAccueil(); })
-    .catch(e=>{ app.innerHTML = `<p class="vide">Impossible de charger les produits.<br><small>${esc(e&&e.message)}</small></p>`; });
+    .then(r => r.json())
+    .then(data => {
+      produits = data;
+      prechargerImages(produits).then(() => afficherAccueil());
+    })
+    .catch(e => {
+      app.innerHTML = `<p class="vide">Impossible de charger les produits.<br><small>${esc(e&&e.message)}</small></p>`;
+    });
 }
 
 if (tg) tg.BackButton.onClick(afficherAccueil);
