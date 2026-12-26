@@ -227,23 +227,24 @@ function renderDeck(){
 }
 
 function activerSwipe(el){
-  let startX = 0, startY = 0, dx = 0, dy = 0;
+  let startX = 0, startY = 0, dx = 0;
   let drag = false, axe = null, pid = null;
   let tPrecedent = 0, dxPrecedent = 0, vitesse = 0;
 
-  const RUBBER_LIMIT = 120;
+  const RUBBER_LIMIT = 110;
   const RUBBER_FACTOR = 0.35;
-  const SEUIL_SORTIE = 100;
-  const VITESSE_SORTIE = 0.6;
+  const SEUIL_SORTIE = 90;
+  const VITESSE_SORTIE = 0.55;
 
   el.onpointerdown = (e) => {
     if (enMouvement) return;
     drag = true; pid = e.pointerId; axe = null;
     startX = e.clientX; startY = e.clientY;
-    dx = 0; dy = 0;
+    dx = 0;
     dxPrecedent = 0; vitesse = 0;
     tPrecedent = performance.now();
     el.setPointerCapture?.(pid);
+    e.preventDefault?.();
   };
 
   el.onpointermove = (e) => {
@@ -252,13 +253,15 @@ function activerSwipe(el){
     const y = e.clientY - startY;
 
     if (axe === null) {
-      if (Math.abs(x) > 6 || Math.abs(y) > 6) {
+      if (Math.abs(x) > 8 || Math.abs(y) > 8) {
         axe = Math.abs(x) > Math.abs(y) ? "h" : "v";
         if (axe === "h") el.classList.add("drag");
       }
     }
     if (axe === "v") { annuler(); return; }
     if (axe !== "h") return;
+
+    e.preventDefault?.();
 
     let dxApplique = x;
     const abs = Math.abs(x);
@@ -267,7 +270,6 @@ function activerSwipe(el){
       dxApplique = signe * (RUBBER_LIMIT + (abs - RUBBER_LIMIT) * RUBBER_FACTOR);
     }
     dx = dxApplique;
-    dy = 0;
 
     const now = performance.now();
     const dt = now - tPrecedent;
@@ -280,29 +282,33 @@ function activerSwipe(el){
     const rotY = -dx * 0.10;
     const op = Math.max(0.35, 1 - Math.abs(dx) / 420);
     const sc = 1 - Math.min(.10, Math.abs(dx) / 1600);
-    el.style.transform = `translate3d(${dx}px, 0, 0) rotateY(${rotY}deg) scale(${sc})`;
+    el.style.transform = `translate3d(${dx}px, 0px, 0px) rotateY(${rotY}deg) scale(${sc})`;
     el.style.opacity = op;
   };
 
   const annuler = () => {
     drag = false;
     el.classList.remove("drag");
-    el.releasePointerCapture?.(pid);
+    try { el.releasePointerCapture?.(pid); } catch(_){}
     el.style.transform = "";
     el.style.opacity = "";
+    el.style.transition = "transform .38s cubic-bezier(.22,.61,.36,1), opacity .38s cubic-bezier(.22,.61,.36,1)";
+    setTimeout(() => { el.style.transition = ""; }, 380);
   };
 
   const fin = () => {
     if (!drag) return;
+    if (axe !== "h") { annuler(); return; }
     drag = false;
     el.classList.remove("drag");
-    el.releasePointerCapture?.(pid);
+    try { el.releasePointerCapture?.(pid); } catch(_){}
 
     const absDx = Math.abs(dx);
     const doitSortir = absDx > SEUIL_SORTIE || Math.abs(vitesse) > VITESSE_SORTIE;
 
     if (doitSortir) {
       const sens = (dx !== 0 ? Math.sign(dx) : Math.sign(vitesse)) || 1;
+
       document.querySelectorAll(".carte.gauche, .carte.droite")
         .forEach(c => c.classList.add("hidden-pendant-sortie"));
 
@@ -328,7 +334,6 @@ function activerSwipe(el){
 
   el.onpointerup = fin;
   el.onpointercancel = fin;
-  el.onpointerleave = fin;
 }
 
 function suivant(){
@@ -347,6 +352,7 @@ function suivant(){
     enMouvement = false;
   }, 460);
 }
+
 function precedent(){
   if (enMouvement) return;
   const activeEl = document.querySelector(".carte.active");
