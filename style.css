@@ -130,7 +130,9 @@ html,body{
 /* ====== DECK 3D FLUIDE iOS ====== */
 .deck-zone{
   position:relative;height:320px;perspective:1200px;margin-bottom:14px;
-  touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  touch-action:none;
+  overscroll-behavior:contain;
+  user-select:none;-webkit-user-select:none;
 }
 .deck{position:absolute;inset:0}
 .carte{
@@ -152,6 +154,7 @@ html,body{
   transform-origin:center bottom;
   user-select:none;
   touch-action:none;
+  overscroll-behavior:contain;
 }
 .carte.active{transform:translateX(0) translateZ(0) rotateY(0) scale(1);opacity:1;z-index:3;filter:none}
 .carte.gauche{transform:translateX(-60px) translateY(14px) rotateY(18deg) scale(.88);opacity:.55;z-index:2;filter:blur(1px)}
