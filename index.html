@@ -5,10 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dr Family</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
+
+  <!-- VAGUES LUMINEUSES DE FOND (SVG animé) -->
+  <svg class="vagues" viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#087BFF" stop-opacity=".9"/>
+        <stop offset="45%" stop-color="#00DFFF" stop-opacity=".7"/>
+        <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#00FFC2" stop-opacity=".85"/>
+        <stop offset="50%" stop-color="#00DFFF" stop-opacity=".6"/>
+        <stop offset="100%" stop-color="#C000FF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="g3" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#C000FF" stop-opacity=".85"/>
+        <stop offset="55%" stop-color="#087BFF" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#00FFC2" stop-opacity="0"/>
+      </linearGradient>
+
+      <filter id="flou1" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="60"/>
+      </filter>
+      <filter id="flou2" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="40"/>
+      </filter>
+      <filter id="flou3" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="80"/>
+      </filter>
+    </defs>
+
+    <g class="vague v1" filter="url(#flou3)">
+      <path d="M-200,300 C150,100 400,600 700,380 C900,240 1100,500 1300,420 L1300,900 C900,850 600,1100 250,900 C0,760 -200,900 -200,900 Z" fill="url(#g1)"/>
+    </g>
+    <g class="vague v2" filter="url(#flou1)">
+      <path d="M-200,1100 C200,900 500,1300 800,1100 C1000,960 1200,1250 1300,1180 L1300,1700 C900,1600 600,1900 200,1700 C0,1600 -200,1700 -200,1700 Z" fill="url(#g2)"/>
+    </g>
+    <g class="vague v3" filter="url(#flou2)">
+      <path d="M-200,600 C250,500 450,850 750,650 C1000,500 1150,700 1300,650 L1300,1000 C900,1000 600,1200 250,1050 C0,950 -200,1050 -200,1050 Z" fill="url(#g3)"/>
+    </g>
+  </svg>
+
   <main id="app"></main>
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>
