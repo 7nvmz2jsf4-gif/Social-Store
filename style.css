@@ -371,3 +371,338 @@ html,body{height:100%;background:var(--noir);color:#fff;font-family:-apple-syste
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* =====================================================
+   DR FAMILY — PREMIUM IPHONE GLASS INTERACTION
+   À AJOUTER À LA FIN DU CSS
+===================================================== */
+/* Reflets et interactions globales */
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--cyan);
+  outline-offset: 3px;
+}
+.icon-btn,
+.card-plus,
+.card-fav,
+.deck-arrow,
+.detail-option,
+.detail-tab,
+.detail-qty button,
+.cart-item-qty button,
+.cart-item-remove,
+.cat-pill,
+.btn-discover,
+.cta-btn,
+.touche,
+.setting-row,
+.search-result,
+.voir-tout {
+  transition:
+    transform .24s cubic-bezier(.22,.61,.36,1),
+    box-shadow .24s ease,
+    background .24s ease,
+    border-color .24s ease,
+    filter .24s ease;
+}
+/* Reflet de surface premium */
+.icon-btn::after,
+.card-plus::after,
+.card-fav::after,
+.deck-arrow::after,
+.detail-option::after,
+.detail-tab::after,
+.detail-qty button::after,
+.cart-item-qty button::after,
+.cart-item-remove::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.20),
+    transparent 34%,
+    transparent 70%,
+    rgba(0,223,255,.10)
+  );
+  opacity: .8;
+}
+/* Favoris : véritable bouton verre */
+.card-fav {
+  border: 1px solid rgba(255,255,255,.20);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.13),rgba(4,8,18,.72)),
+    var(--irid-soft);
+  background-origin: padding-box,border-box;
+  background-clip: padding-box,border-box;
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.28),
+    inset 0 -8px 14px rgba(0,0,0,.22),
+    0 5px 16px rgba(0,0,0,.45),
+    0 0 14px rgba(0,223,255,.12);
+}
+.card-fav.actif {
+  background:
+    linear-gradient(145deg,rgba(240,0,216,.30),rgba(8,12,24,.75)),
+    var(--irid);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.3),
+    0 0 20px rgba(240,0,216,.35);
+}
+.card-fav.actif svg {
+  filter: drop-shadow(0 0 7px var(--rose));
+}
+/* Boutons plus et flèches */
+.card-plus,
+.deck-arrow {
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.3),
+    inset 0 -5px 12px rgba(0,0,0,.25),
+    0 8px 22px rgba(0,0,0,.4),
+    0 0 18px rgba(0,223,255,.16);
+}
+/* Onglets de détails */
+.detail-tabs {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.13);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.09),rgba(3,7,16,.68)),
+    var(--irid-soft);
+  background-origin: padding-box,border-box;
+  background-clip: padding-box,border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 10px 24px rgba(0,0,0,.32);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.detail-tab {
+  position: relative;
+  overflow: hidden;
+}
+.detail-tab.actif {
+  color: #fff;
+  background:
+    linear-gradient(135deg,rgba(0,255,194,.24),rgba(0,223,255,.18),rgba(155,53,255,.30));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.28),
+    0 0 16px rgba(0,223,255,.28),
+    0 0 20px rgba(155,53,255,.18);
+}
+/* Sélecteurs de quantité */
+.detail-qty,
+.cart-item-qty {
+  border: 1px solid rgba(255,255,255,.20);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(4,8,18,.76)),
+    var(--irid-soft);
+  background-origin: padding-box,border-box;
+  background-clip: padding-box,border-box;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.22),
+    inset 0 -5px 12px rgba(0,0,0,.25),
+    0 6px 18px rgba(0,0,0,.35),
+    0 0 12px rgba(0,223,255,.10);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+}
+.detail-qty button,
+.cart-item-qty button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.045);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.detail-qty button:active,
+.cart-item-qty button:active {
+  transform: scale(.86);
+  background: rgba(0,223,255,.20);
+  box-shadow: 0 0 14px rgba(0,223,255,.3);
+}
+/* Bouton supprimer */
+.cart-item-remove {
+  position: absolute;
+  border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(145deg,rgba(255,255,255,.13),rgba(3,5,12,.8));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.20),
+    0 3px 10px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.cart-item-remove:active {
+  transform: scale(.86);
+  color: var(--rose);
+  box-shadow: 0 0 14px rgba(240,0,216,.35);
+}
+/* Champs : verre dépoli lumineux */
+.field {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255,255,255,.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    0 8px 20px rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  transition: box-shadow .25s ease,border-color .25s ease;
+}
+.field:focus-within {
+  border-color: rgba(0,223,255,.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 0 0 2px rgba(0,223,255,.08),
+    0 0 20px rgba(0,223,255,.18);
+}
+.field:focus-within svg {
+  stroke: var(--turq);
+}
+/* Lignes de paramètres */
+.setting-row {
+  border: 1px solid rgba(255,255,255,.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.17),
+    inset 0 -8px 15px rgba(0,0,0,.18),
+    0 8px 22px rgba(0,0,0,.28);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+}
+.setting-row:active {
+  transform: scale(.985);
+  border-color: rgba(0,223,255,.55);
+  box-shadow: 0 0 18px rgba(0,223,255,.20);
+}
+/* Bouton principal */
+.cta-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.32);
+  background:
+    linear-gradient(110deg,
+      rgba(0,255,194,.35),
+      rgba(0,223,255,.24) 40%,
+      rgba(155,53,255,.40) 75%,
+      rgba(240,0,216,.35)
+    ),
+    var(--irid);
+  background-origin: padding-box,border-box;
+  background-clip: padding-box,border-box;
+}
+.cta-btn::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.24),
+    transparent 42%,
+    rgba(0,0,0,.12)
+  );
+}
+.cta-btn:active {
+  transform: scale(.965);
+  filter: brightness(1.15);
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.35),
+    0 0 25px rgba(0,223,255,.35),
+    0 0 30px rgba(155,53,255,.30);
+}
+/* Recherche */
+.search-bar,
+.search-result {
+  border-color: rgba(255,255,255,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.15),
+    0 8px 22px rgba(0,0,0,.30);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+}
+.search-result:active {
+  transform: scale(.985);
+  border-color: rgba(0,223,255,.5);
+}
+/* Catégories actives */
+.cat-pill {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 5px 14px rgba(0,0,0,.24);
+}
+.cat-pill.actif {
+  border-color: rgba(255,255,255,.28);
+  background:
+    linear-gradient(120deg,rgba(0,255,194,.30),rgba(0,223,255,.22),rgba(155,53,255,.28)),
+    var(--irid);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.3),
+    0 0 18px rgba(0,223,255,.32),
+    0 0 20px rgba(155,53,255,.18);
+}
+/* Bouton découverte */
+.btn-discover {
+  border-color: rgba(255,255,255,.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    0 8px 20px rgba(0,0,0,.35),
+    0 0 18px rgba(0,223,255,.20),
+    0 0 18px rgba(155,53,255,.20);
+}
+/* Bouton discret Tout voir */
+.voir-tout {
+  text-shadow: 0 0 10px rgba(0,223,255,.3);
+}
+.voir-tout:active {
+  transform: scale(.96);
+  filter: brightness(1.3);
+}
+/* Clavier PIN */
+.touche {
+  border-color: rgba(255,255,255,.20);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.25),
+    inset 0 -8px 15px rgba(0,0,0,.25),
+    0 12px 26px rgba(0,0,0,.42),
+    0 0 18px rgba(0,223,255,.12);
+}
+.touche:active {
+  transform: scale(.91);
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.35),
+    0 0 22px rgba(0,223,255,.35);
+}
+/* États tactiles communs */
+.icon-btn:active,
+.card-plus:active,
+.deck-arrow:active,
+.detail-option:active,
+.btn-discover:active {
+  filter: brightness(1.2);
+}
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .setting-row,
+  .search-result {
+    transition: none !important;
+  }
+}
