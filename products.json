@@ -1,31 +1,5 @@
 [
   {
-    "id": 3,
-    "nom": "COMING SOON/TEST",
-    "image": "images/p3-1798398049314.png",
-    "description": "TÊTE COMPACT ET EFFET DÉLIRANT ✨😵‍💫",
-    "options": [
-      {
-        "prix": "30€",
-        "poids": "3g"
-      },
-      {
-        "prix": "50€",
-        "poids": "6g"
-      },
-      {
-        "prix": "100€",
-        "poids": "13g"
-      }
-    ],
-    "medias": [
-      {
-        "type": "image",
-        "src": "images/p3-1798398049314.png"
-      }
-    ]
-  },
-  {
     "id": 4,
     "nom": "test option",
     "image": "coming-soon.png.PNG",
