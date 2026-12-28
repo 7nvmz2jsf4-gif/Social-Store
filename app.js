@@ -916,3 +916,128 @@ function chargerBoutique(){
 
 if (tg && tg.BackButton) tg.BackButton.onClick(afficherAccueil);
 verifierAcces().then(ouvert => { if (ouvert) chargerBoutique(); });
+
+
+// ====== SWIPE V2 (à coller tout à la fin de app.js) ======
+var deckListe = [];
+(function(){
+  const s = document.createElement("style");
+  s.textContent = `
+    .deck-zone,.deck .carte{touch-action:pan-y !important}
+    .deck .carte{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;filter:none !important;
+      transition:transform .3s ease-out,opacity .3s ease-out !important}
+    .deck .carte.drag{transition:none !important}
+    .deck .carte.dessous{z-index:1;opacity:0;transform:scale(.94)}`;
+  document.head.appendChild(s);
+})();
+
+function renderDeck(){
+  const deck = document.getElementById("deck");
+  if (!deck) return;
+  deckListe = produits; // garde la bonne liste (utile pour les favoris)
+  enMouvement = false;
+  if (!deckListe.length){ deck.innerHTML = `<p class="vide">Aucun produit pour le moment.</p>`; majPoints(); return; }
+  indexCarte = indexCarte % deckListe.length;
+  deck.innerHTML = carteHtml(deckListe[indexCarte], "active");
+  majPoints();
+  brancherCarte(deck.querySelector(".carte"));
+}
+
+function majPoints(){
+  const p = document.getElementById("points");
+  if (p) p.innerHTML = deckListe.map((_, i) => `<span class="${i === indexCarte ? "actif" : ""}"></span>`).join("");
+}
+
+// Prépare la carte suivante (pas = 1) ou précédente (pas = -1) sous la pile
+function carteDessous(pas){
+  const deck = document.getElementById("deck");
+  const n = deckListe.length;
+  let c = deck.querySelector(".carte.dessous");
+  if (c && Number(c.dataset.pas) === pas) return c;
+  if (c) c.remove();
+  if (n < 2) return null;
+  deck.insertAdjacentHTML("afterbegin", carteHtml(deckListe[(indexCarte + pas + n) % n], "dessous"));
+  c = deck.firstElementChild;
+  c.dataset.pas = pas;
+  return c;
+}
+
+// La carte du dessus part du côté choisi (-1 gauche, 1 droite)
+function partir(el, cote, pas){
+  if (enMouvement || deckListe.length < 2) return;
+  enMouvement = true;
+  const dessous = carteDessous(pas);
+  void dessous.offsetWidth;
+  el.classList.remove("drag");
+  el.style.transform = `translate3d(${cote * 130}%,0,0) rotate(${cote * 14}deg)`;
+  el.style.opacity = "0";
+  dessous.style.opacity = "1";
+  dessous.style.transform = "scale(1)";
+  haptique("touche");
+  setTimeout(() => {
+    if (!dessous.isConnected){ enMouvement = false; return; }
+    indexCarte = (indexCarte + pas + deckListe.length) % deckListe.length;
+    el.remove();
+    dessous.className = "carte active";
+    dessous.style.opacity = dessous.style.transform = "";
+    majPoints();
+    brancherCarte(dessous);
+    enMouvement = false;
+  }, 300);
+}
+
+function brancherCarte(el){
+  el.querySelector(".card-plus").onclick = () => afficherFiche(Number(el.dataset.id));
+  const fav = el.querySelector(".card-fav");
+  fav.onclick = () => {
+    const id = Number(el.dataset.id);
+    favoris = favoris.includes(id) ? favoris.filter(x => x !== id) : [...favoris, id];
+    localStorage.setItem("favoris", JSON.stringify(favoris));
+    fav.classList.toggle("actif", favoris.includes(id));
+    haptique("touche");
+  };
+
+  let x0 = 0, y0 = 0, dx = 0, t0 = 0, pid = null, axe = null;
+  const remettre = () => {
+    el.classList.remove("drag");
+    el.style.transform = el.style.opacity = "";
+    const d = document.querySelector(".carte.dessous");
+    if (d) d.style.opacity = "0";
+  };
+
+  el.onpointerdown = (e) => {
+    if (enMouvement || e.target.closest("button")) return;
+    pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; axe = null;
+    t0 = performance.now();
+    el.setPointerCapture?.(pid);
+  };
+  el.onpointermove = (e) => {
+    if (e.pointerId !== pid) return;
+    const x = e.clientX - x0, y = e.clientY - y0;
+    if (!axe && Math.hypot(x, y) > 8) axe = Math.abs(x) > Math.abs(y) ? "h" : "v";
+    if (axe !== "h") return;
+    dx = x;
+    el.classList.add("drag");
+    el.style.transform = `translate3d(${dx}px,0,0) rotate(${dx / 22}deg)`;
+    const d = carteDessous(1);
+    if (d) d.style.opacity = Math.min(1, Math.abs(dx) / 160);
+  };
+  el.onpointerup = (e) => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (!axe) return afficherFiche(Number(el.dataset.id));
+    const vite = Math.abs(dx) / (performance.now() - t0) > 0.5 && Math.abs(dx) > 30;
+    if (axe === "h" && deckListe.length > 1 && (Math.abs(dx) > 90 || vite)) partir(el, Math.sign(dx), 1);
+    else remettre();
+  };
+  el.onpointercancel = () => { pid = null; remettre(); };
+}
+
+function suivant(){
+  const el = document.querySelector(".carte.active");
+  if (el) partir(el, -1, 1);
+}
+function precedent(){
+  const el = document.querySelector(".carte.active");
+  if (el) partir(el, 1, -1);
+}
