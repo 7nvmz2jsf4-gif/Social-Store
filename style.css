@@ -1065,3 +1065,40 @@ body{background:transparent}
 /* Carrousel plus fluide : pas de flou sur les cartes en mouvement */
 .carte.gauche,.carte.droite,.carte.sortie-gauche,.carte.sortie-droite{
   filter:none;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+}
+
+/* ===== V6 — correctifs (à coller sous la V5) ===== */
+
+/* 1. Fond coloré visible, même si l'image ne charge pas */
+html{background:#02050d}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    url("images/background.PNG") center/cover no-repeat,
+    radial-gradient(75% 38% at 0% 5%,rgba(170,0,160,.65),transparent 70%),
+    radial-gradient(75% 38% at 100% 18%,rgba(0,140,135,.6),transparent 70%),
+    radial-gradient(80% 40% at 0% 70%,rgba(0,165,130,.6),transparent 70%),
+    radial-gradient(80% 40% at 90% 95%,rgba(125,30,190,.7),transparent 70%),
+    #02050d}
+.bg-waves{background:transparent !important}
+
+/* 2. Catégories arrondies */
+.cat-pill{border-radius:999px !important}
+.cats{padding:8px 6px}
+
+/* 3. Suppression des taches blanches */
+.carte::before,.carte::after,.detail-card::before,.promo::before,.cart-item::before,
+.summary::before,.detail-qty::before,.cart-item-qty::before,.btn-discover::before,
+.cat-pill::before,.cat-pill::after,.detail-option::before,.detail-option::after,
+.setting-row::before,.setting-row::after,.icon-btn::before,.card-fav::before,
+.card-plus::before,.deck-arrow::before,.touche::before{display:none !important}
+
+/* 4. Panier : la croix à côté du − 1 +, sans chevauchement */
+.cart-item{gap:10px;padding-right:56px}
+.cart-item-thumb{width:54px;height:54px}
+.cart-item-info{padding-right:0}
+.cart-item-qty button{width:32px}
+.cart-item-qty span{min-width:32px}
+.cart-item-remove{top:50% !important;right:10px !important;width:38px !important;height:40px !important;
+  border-radius:14px !important;transform:translateY(-50%)}
+.cart-item-remove:active{transform:translateY(-50%) scale(.9)}
