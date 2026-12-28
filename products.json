@@ -2,7 +2,7 @@
   {
     "id": 4,
     "nom": "test option",
-    "image": "images/p4-1798494544635.png",
+    "image": "coming-soon.png.PNG",
     "description": "test voir les cliques opérationnel",
     "options": [
       {
@@ -14,11 +14,6 @@
         "poids": "3g"
       }
     ],
-    "medias": [
-      {
-        "type": "image",
-        "src": "images/p4-1798494544635.png"
-      }
-    ]
+    "medias": []
   }
 ]
