@@ -15,5 +15,17 @@
       }
     ],
     "medias": []
+  },
+  {
+    "id": 5,
+    "nom": "test swip carte",
+    "image": "coming-soon.png.PNG",
+    "description": "test du swipe des cartes",
+    "options": [
+      {
+        "prix": "20 €",
+        "poids": "10g"
+      }
+    ]
   }
 ]
