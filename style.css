@@ -1549,3 +1549,7 @@ input:focus-visible {
     transition: none !important;
   }
 }
+/* Correctif : ne pas couper le badge panier */
+.icon-btn {
+  overflow: visible !important;
+}
