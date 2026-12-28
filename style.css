@@ -994,3 +994,74 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--cyan);outline-o
   .detail-qty button { width: 48px; height: 48px; font-size: 22px; }
   .detail-qty span { min-width: 50px; height: 48px; font-size: 19px; }
 }
+
+/* ===== DR FAMILY — V5 VERRE + NÉON (à coller tout à la fin) ===== */
+:root{
+  --cyan:#00F0E0; --turq:#00F0E0; --violet:#D83CF0; --rose:#D83CF0;
+  --degrade:linear-gradient(90deg,#00F0E0,#D83CF0);
+  --v-fond:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 35%,rgba(2,5,13,.22) 70%,rgba(255,255,255,.06) 100%);
+  --v-bord:rgba(255,255,255,.18);
+  --v-ombre:inset 0 1px 0 rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.3);
+}
+
+/* Fond visible (chemin relatif : nécessaire sur GitHub Pages) */
+.bg-waves{background:linear-gradient(180deg,rgba(1,5,12,.15),rgba(1,5,12,.3)),
+  url("images/background.PNG") center/cover no-repeat,#02050d !important}
+html{background:#02050d}
+body{background:transparent}
+
+/* Tout le verre */
+.glass,.glass-soft,.carte,.detail-card,.promo,.cart-item,.summary,.setting-row,.search-result,
+.field,.search-bar,.cat-pill,.detail-option,.detail-tabs,.detail-qty,.cart-item-qty,
+.cart-item-thumb,.icon-btn,.card-fav,.card-plus,.deck-arrow,.cart-item-remove,.touche,
+.btn-discover,.acces-reessayer,.acces-titre{
+  background:var(--v-fond) !important;
+  border:1.5px solid var(--v-bord) !important;
+  box-shadow:var(--v-ombre) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(135%) !important;
+  backdrop-filter:blur(12px) saturate(135%) !important;
+}
+.cart-item-remove{border-radius:12px !important}
+.touche.eff,.touche.vide{background:none !important;border:0 !important;box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+
+/* Sélectionné */
+.cat-pill.actif,.detail-option.actif,.detail-tab.actif,.card-fav.actif{
+  border-color:var(--cyan) !important;
+  background:linear-gradient(90deg,rgba(0,240,224,.2),rgba(216,60,240,.2)) !important;
+  box-shadow:-4px 0 14px rgba(0,240,224,.35),4px 0 14px rgba(216,60,240,.35) !important;
+}
+
+/* Bouton principal néon */
+.cta-btn{
+  border:0 !important;
+  background:linear-gradient(90deg,rgba(0,240,224,.2),rgba(2,5,13,.2) 30%,rgba(2,5,13,.2) 70%,rgba(216,60,240,.2)) !important;
+  -webkit-backdrop-filter:blur(12px) !important;backdrop-filter:blur(12px) !important;
+  box-shadow:-6px 0 22px rgba(0,240,224,.3),6px 0 22px rgba(216,60,240,.35),
+    inset 0 1px 8px rgba(255,255,255,.14) !important;
+  font-weight:500;
+}
+.cta-btn::before{
+  content:"";position:absolute !important;top:0 !important;right:0;bottom:0;left:0 !important;
+  width:auto !important;max-width:none !important;height:auto !important;
+  padding:2px;border-radius:inherit !important;transform:none !important;filter:none !important;
+  background:linear-gradient(90deg,#00F0E0,#7b8894 45%,#D83CF0) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.cta-btn::after{display:none !important}
+
+/* Séparateurs du sélecteur − 1 + */
+.detail-qty span,.cart-item-qty span{
+  border:0 !important;
+  background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16)) left/1px 64% no-repeat,
+    linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16)) right/1px 64% no-repeat;
+}
+
+/* Infos des cartes et recherche, plus claires */
+.card-info{background:linear-gradient(transparent,rgba(0,0,0,.2));-webkit-backdrop-filter:none;backdrop-filter:none}
+.search-overlay{background:rgba(2,5,13,.6)}
+
+/* Carrousel plus fluide : pas de flou sur les cartes en mouvement */
+.carte.gauche,.carte.droite,.carte.sortie-gauche,.carte.sortie-droite{
+  filter:none;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
