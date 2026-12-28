@@ -2,7 +2,7 @@
   {
     "id": 4,
     "nom": "test option",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p4-1798494544635.png",
     "description": "test voir les cliques opérationnel",
     "options": [
       {
@@ -12,6 +12,12 @@
       {
         "prix": "30 €",
         "poids": "3g"
+      }
+    ],
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p4-1798494544635.png"
       }
     ]
   }
