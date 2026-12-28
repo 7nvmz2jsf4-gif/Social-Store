@@ -860,3 +860,163 @@ input:focus-visible {
     max-width: 120px;
   }
 }
+
+/* =====================================================
+   DR FAMILY — BOUTON CTA LIQUID GLASS (style image)
+   À COLLER TOUT À LA FIN DU CSS
+===================================================== */
+
+.cta-btn {
+  position: relative;
+  width: 100%;
+  height: 78px;
+  padding: 0 92px;
+  border-radius: var(--pill);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: visible;
+
+  /* Verre principal (neutre, fidèle à l'image) */
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(0, 0, 0, 0.28) 100%
+    ) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 22px 44px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.10),
+    inset 0 0 24px rgba(255, 255, 255, 0.03),
+    0 0 22px rgba(0, 223, 255, 0.10) !important;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    filter 0.35s ease;
+}
+
+/* Reflet lumineux incurvé — haut gauche (override du ::before existant) */
+.cta-btn::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  width: 150px;
+  height: 44px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at 35% 50%,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 75%
+  );
+  filter: blur(5px);
+  transform: rotate(-10deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Second reflet — bas gauche (plus discret) */
+.cta-btn::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 26px;
+  width: 105px;
+  height: 22px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.16) 0%,
+    transparent 70%
+  );
+  filter: blur(4px);
+  transform: rotate(-16deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ton SVG existant devient la pastille circulaire à droite */
+.cta-btn > svg {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 62px;
+  height: 62px;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  stroke: #fff;
+  stroke-width: 2.4;
+  fill: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background 0.3s ease;
+  z-index: 2;
+}
+
+/* États interactifs */
+.cta-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.cta-btn:hover > svg {
+  transform: translateY(-50%) translateX(3px);
+  border-color: rgba(255, 255, 255, 0.30);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.04) 60%,
+    rgba(0, 0, 0, 0.20) 100%
+  );
+}
+
+.cta-btn:active {
+  transform: scale(0.98);
+  filter: brightness(1.1);
+}
+
+.cta-btn:active > svg {
+  transform: translateY(-50%) translateX(2px) scale(0.96);
+}
+
+/* Adaptation petit écran */
+@media (max-width: 400px) {
+  .cta-btn {
+    height: 72px;
+    padding: 0 78px;
+    font-size: 16px;
+  }
+  .cta-btn > svg {
+    width: 54px;
+    height: 54px;
+    padding: 15px;
+  }
+}
