@@ -1020,3 +1020,532 @@ input:focus-visible {
     padding: 15px;
   }
 }
+
+/* =====================================================
+   DR FAMILY — V2 LIQUID GLASS : TOUS LES BOUTONS
+   Style image : verre chrome neutre + reflet incurvé
+   À COLLER À LA TOUTE FIN DU CSS
+===================================================== */
+
+/* ---------- A. PILULES (boutons texte) ---------- */
+.cta-btn,
+.acces-reessayer,
+.btn-discover,
+.cat-pill,
+.detail-option,
+.setting-row,
+.search-result {
+  position: relative;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.09) 0%,
+    rgba(255,255,255,.02) 45%,
+    rgba(0,0,0,.28) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 20px 40px -12px rgba(0,0,0,.7),
+    inset 0 1.5px 1px rgba(255,255,255,.42),
+    inset 0 -1.5px 2px rgba(255,255,255,.10),
+    inset 0 0 24px rgba(255,255,255,.03),
+    0 0 18px rgba(0,223,255,.06) !important;
+  transition:
+    transform .32s cubic-bezier(.22,1,.36,1),
+    box-shadow .32s ease,
+    border-color .32s ease,
+    filter .32s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Reflet incurvé haut-gauche (le fameux reflet de l'image) */
+.cta-btn::before,
+.acces-reessayer::before,
+.btn-discover::before,
+.cat-pill::before,
+.detail-option::before,
+.setting-row::before,
+.search-result::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 4%;
+  width: 42%;
+  max-width: 150px;
+  height: 44%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at 35% 50%,
+    rgba(255,255,255,.30) 0%,
+    rgba(255,255,255,.08) 45%,
+    transparent 75%
+  );
+  filter: blur(5px);
+  transform: rotate(-10deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Second reflet discret bas-gauche */
+.cta-btn::after,
+.acces-reessayer::after,
+.btn-discover::after,
+.cat-pill::after,
+.detail-option::after,
+.setting-row::after,
+.search-result::after {
+  content: "";
+  position: absolute;
+  bottom: 8%;
+  left: 10%;
+  width: 32%;
+  max-width: 110px;
+  height: 26%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255,255,255,.15) 0%,
+    transparent 70%
+  );
+  filter: blur(4px);
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Contenu au-dessus des reflets */
+.setting-row > *,
+.search-result > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- B. BOUTONS RONDS ---------- */
+.icon-btn,
+.card-fav,
+.card-plus,
+.deck-arrow,
+.detail-qty button,
+.cart-item-qty button,
+.cart-item-remove,
+.touche {
+  position: relative;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.20) !important;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(255,255,255,.10) 0%,
+    rgba(255,255,255,.02) 55%,
+    rgba(0,0,0,.30) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.35),
+    inset 0 -2px 4px rgba(0,0,0,.5),
+    0 4px 12px rgba(0,0,0,.4),
+    0 0 14px rgba(0,223,255,.08) !important;
+  overflow: hidden;
+  transition:
+    transform .3s cubic-bezier(.22,1,.36,1),
+    box-shadow .3s ease,
+    border-color .3s ease,
+    filter .3s ease;
+  cursor: pointer;
+}
+
+/* Reflet incurvé haut-gauche sur les ronds */
+.icon-btn::before,
+.card-fav::before,
+.card-plus::before,
+.deck-arrow::before,
+.detail-qty button::before,
+.cart-item-qty button::before,
+.cart-item-remove::before,
+.touche::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 14%;
+  width: 42%;
+  height: 30%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255,255,255,.36) 0%,
+    transparent 75%
+  );
+  filter: blur(3px);
+  transform: rotate(-15deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Neutralise l'ancien ::after (gradient overlay) sur les ronds */
+.icon-btn::after,
+.card-fav::after,
+.card-plus::after,
+.deck-arrow::after,
+.detail-qty button::after,
+.cart-item-qty button::after,
+.cart-item-remove::after {
+  display: none !important;
+}
+
+/* Favori actif : garde l'accent rose */
+.card-fav.actif {
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(240,0,216,.28) 0%,
+    rgba(155,53,255,.14) 55%,
+    rgba(0,0,0,.35) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.35),
+    inset 0 -2px 4px rgba(0,0,0,.5),
+    0 4px 12px rgba(0,0,0,.4),
+    0 0 20px rgba(240,0,216,.35) !important;
+}
+.card-fav.actif svg {
+  filter: drop-shadow(0 0 7px var(--rose));
+}
+
+/* ---------- C. CTA PRINCIPAL (image) ---------- */
+.cta-btn {
+  height: 78px;
+  padding: 0 92px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  justify-content: center;
+  text-align: center;
+  overflow: visible; /* laisse la pastille SVG respirer */
+}
+
+.cta-btn > svg {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 62px;
+  height: 62px;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.18);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255,255,255,.06) 0%,
+    rgba(255,255,255,.02) 60%,
+    rgba(0,0,0,.25) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.35),
+    inset 0 -2px 4px rgba(0,0,0,.5),
+    0 4px 12px rgba(0,0,0,.4);
+  stroke: #fff;
+  stroke-width: 2.4;
+  fill: none;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));
+  transition:
+    transform .35s cubic-bezier(.22,1,.36,1),
+    border-color .3s ease;
+  z-index: 2;
+}
+.cta-btn:hover > svg {
+  transform: translateY(-50%) translateX(3px);
+  border-color: rgba(255,255,255,.30);
+}
+
+/* ---------- D. BOUTON DÉCOUVRIR ---------- */
+.btn-discover {
+  padding: 10px 46px 10px 16px;
+  font-size: 13px;
+  min-height: 42px;
+  overflow: visible;
+}
+.btn-discover > svg {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.20);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255,255,255,.08) 0%,
+    rgba(255,255,255,.02) 55%,
+    rgba(0,0,0,.30) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.35),
+    inset 0 -1px 3px rgba(0,0,0,.45);
+  stroke: #fff;
+  stroke-width: 2.6;
+  transition: transform .3s cubic-bezier(.22,1,.36,1);
+}
+.btn-discover:hover > svg {
+  transform: translateY(-50%) translateX(2px);
+}
+
+/* ---------- E. CATÉGORIES ---------- */
+.cat-pill {
+  padding: 9px 16px;
+  color: rgba(255,255,255,.78);
+}
+.cat-pill.actif {
+  color: #fff;
+  border-color: rgba(255,255,255,.28) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.16) 0%,
+    rgba(255,255,255,.05) 50%,
+    rgba(0,0,0,.20) 100%
+  ) !important;
+  box-shadow:
+    0 8px 20px -6px rgba(0,0,0,.5),
+    inset 0 1.5px 1px rgba(255,255,255,.45),
+    inset 0 -1px 2px rgba(255,255,255,.10),
+    0 0 16px rgba(0,223,255,.18) !important;
+}
+
+/* ---------- F. ONGLETS DE DÉTAIL ---------- */
+.detail-tabs {
+  border: 1px solid rgba(255,255,255,.14) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.06) 0%,
+    rgba(0,0,0,.45) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 10px 24px rgba(0,0,0,.30) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  overflow: hidden;
+}
+.detail-tab {
+  position: relative;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 9px 12px;
+  color: rgba(255,255,255,.7);
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.22,1,.36,1),
+              background .3s ease,
+              border-color .3s ease;
+}
+.detail-tab::before,
+.detail-tab::after {
+  display: none !important;
+}
+.detail-tab.actif {
+  color: #fff;
+  border-color: rgba(255,255,255,.22) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.16) 0%,
+    rgba(255,255,255,.04) 50%,
+    rgba(0,0,0,.25) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.38),
+    0 0 14px rgba(0,223,255,.14) !important;
+}
+
+/* ---------- G. OPTIONS DE DÉTAIL ---------- */
+.detail-option {
+  padding: 8px 14px;
+  font-size: 12.5px;
+}
+.detail-option.actif {
+  border-color: rgba(255,255,255,.28) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.16) 0%,
+    rgba(255,255,255,.05) 50%,
+    rgba(0,0,0,.22) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.42),
+    0 0 14px rgba(0,223,255,.16) !important;
+}
+
+/* ---------- H. QUANTITÉS (conteneur) ---------- */
+.detail-qty,
+.cart-item-qty {
+  border: 1px solid rgba(255,255,255,.18) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.08) 0%,
+    rgba(0,0,0,.40) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.20),
+    0 6px 18px rgba(0,0,0,.35) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+.detail-qty button,
+.cart-item-qty button {
+  border: 1px solid rgba(255,255,255,.16) !important;
+}
+
+/* ---------- I. CLAVIER PIN ---------- */
+.touche {
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.20) !important;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(255,255,255,.10) 0%,
+    rgba(255,255,255,.02) 55%,
+    rgba(0,0,0,.35) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.30),
+    inset 0 -3px 6px rgba(0,0,0,.45),
+    0 10px 24px rgba(0,0,0,.45) !important;
+}
+.touche .chiffre,
+.touche .lettres {
+  position: relative;
+  z-index: 2;
+}
+.touche.vide {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.touche.vide::before { display: none; }
+.touche.eff {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.touche.eff::before { display: none; }
+
+/* ---------- J. BOUTON "VOIR TOUT" (discret) ---------- */
+.voir-tout {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
+  transition: all .3s ease;
+}
+.voir-tout::before,
+.voir-tout::after {
+  display: none !important;
+}
+.voir-tout:hover {
+  border-color: rgba(255,255,255,.22) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.10) 0%,
+    rgba(0,0,0,.20) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.voir-tout svg {
+  stroke: #fff !important;
+}
+
+/* ---------- K. CHAMPS & BARRE RECHERCHE (glass discret) ---------- */
+.field,
+.search-bar {
+  border: 1px solid rgba(255,255,255,.14) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.07) 0%,
+    rgba(3,8,18,.38) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 8px 20px rgba(0,0,0,.28) !important;
+}
+.field:focus-within {
+  border-color: rgba(255,255,255,.35) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.25),
+    0 0 0 2px rgba(255,255,255,.06),
+    0 0 18px rgba(0,223,255,.14) !important;
+}
+
+/* ---------- L. ÉTATS COMMUNS ---------- */
+.icon-btn:hover,
+.card-fav:hover,
+.card-plus:hover,
+.deck-arrow:hover,
+.detail-qty button:hover,
+.cart-item-qty button:hover,
+.touche:hover {
+  border-color: rgba(255,255,255,.32) !important;
+  filter: brightness(1.08);
+}
+.icon-btn:active,
+.card-fav:active,
+.card-plus:active,
+.deck-arrow:active,
+.detail-option:active,
+.detail-qty button:active,
+.cart-item-qty button:active,
+.touche:active,
+.cat-pill:active,
+.btn-discover:active,
+.acces-reessayer:active,
+.voir-tout:active {
+  transform: scale(.94);
+  filter: brightness(1.15);
+}
+.cta-btn:active {
+  transform: scale(.98);
+  filter: brightness(1.1);
+}
+.cta-btn:active > svg {
+  transform: translateY(-50%) translateX(2px) scale(.96);
+}
+
+/* ---------- M. RESPONSIVE ---------- */
+@media (max-width: 400px) {
+  .cta-btn {
+    height: 72px;
+    padding: 0 78px;
+    font-size: 16px;
+  }
+  .cta-btn > svg {
+    width: 54px;
+    height: 54px;
+    padding: 15px;
+  }
+}
+
+/* ---------- N. RÉDUCTION MOUVEMENT ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cta-btn, .cta-btn > svg,
+  .icon-btn, .card-fav, .card-plus, .deck-arrow,
+  .cat-pill, .detail-option, .detail-tab,
+  .btn-discover, .touche, .setting-row, .search-result,
+  .voir-tout {
+    transition: none !important;
+  }
+}
