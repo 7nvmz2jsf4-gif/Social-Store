@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": 1,
+    "nom": "test voir si sa saute",
+    "image": "coming-soon.png.PNG",
+    "description": "test pck le bot i saute",
+    "options": [
+      {
+        "prix": "10 €",
+        "poids": "10g"
+      }
+    ]
+  }
+]
