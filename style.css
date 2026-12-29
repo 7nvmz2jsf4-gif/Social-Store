@@ -1149,3 +1149,5 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,rgba(0,240,224,.22),rgba(216,60,240,.22)) !important;
   box-shadow:0 0 12px rgba(0,240,224,.3) !important;
 }
+
+#app .brand-logo{height:100px;max-width:230px}
