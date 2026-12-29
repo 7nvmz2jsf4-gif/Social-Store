@@ -1182,74 +1182,7 @@ bindDetailEvents = function(p){
   document.querySelector('.detail-tab[data-tab="avis"]').addEventListener("click", () => montrerAvis(p));
 };
 
-
-// ====== AVIS PRODUITS ======
-/*
-const styleAvis = document.createElement("style");
-styleAvis.textContent = `
-  .avis-form,.avis-un{display:flex;flex-direction:column;gap:8px;padding:12px;margin-bottom:10px;
-    border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}
-  .etoiles button{background:none;border:0;font-size:30px;color:rgba(255,255,255,.3);padding:0 4px}
-  .etoiles button.on{color:#ffd23f}
-  .avis-form textarea{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.18);
-    border-radius:12px;padding:10px;font:inherit;font-size:16px;resize:none}
-  .avis-envoi{height:44px;border-radius:999px;color:#fff;font:inherit;font-weight:600;
-    background:rgba(0,240,224,.15);border:1px solid #00F0E0}`;
-document.head.appendChild(styleAvis);
-
-function htmlAvis(a){
-  return `<div class="avis-un"><b>${esc(a.n)} <span style="color:#ffd23f">${"★".repeat(a.s)}</span></b>${a.c ? `<div>${esc(a.c)}</div>` : ""}</div>`;
-}
-
-async function montrerAvis(p){
-  const c = document.getElementById("detailContent");
-  c.innerHTML = `
-    <div class="avis-form">
-      <div class="etoiles">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}">★</button>`).join("")}</div>
-      <textarea rows="3" maxlength="200" placeholder="Ton avis..."></textarea>
-      <button type="button" class="avis-envoi">Publier mon avis</button>
-    </div>
-    <div class="avis-liste">Chargement...</div>`;
-  const liste = c.querySelector(".avis-liste");
-  const etoiles = c.querySelectorAll(".etoiles button");
-  const envoi = c.querySelector(".avis-envoi");
-  let note = 0;
-  etoiles.forEach(b => b.onclick = () => {
-    note = Number(b.dataset.n);
-    etoiles.forEach(x => x.classList.toggle("on", Number(x.dataset.n) <= note));
-    haptique("touche");
-  });
-  envoi.onclick = async () => {
-    if (!note) return alerte("Choisis une note.");
-    envoi.disabled = true;
-    try {
-      const r = await fetch(URL_BOT + "/promo?avis=1", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: p.id, note, texte: c.querySelector("textarea").value, initData: tg ? tg.initData : "" })
-      });
-      const j = await r.json();
-      if (!j.ok) { alerte(j.erreur || "Envoi impossible."); envoi.disabled = false; return; }
-      if (!liste.querySelector(".avis-un")) liste.innerHTML = "";
-      liste.insertAdjacentHTML("afterbegin", htmlAvis(j.avis));
-      c.querySelector(".avis-form").remove();
-      haptique("success");
-    } catch (e) { alerte("Envoi impossible."); envoi.disabled = false; }
-  };
-  try {
-    const j = await (await fetch(URL_BOT + "/promo?avis=1&id=" + p.id)).json();
-    if (liste.querySelector(".avis-un")) return;
-    liste.innerHTML = j.liste.length ? j.liste.map(htmlAvis).join("") : "Aucun avis pour le moment.";
-  } catch (e) { liste.textContent = "Impossible de charger les avis."; }
-}
-
-const bindDetailAvant = bindDetailEvents;
-bindDetailEvents = function(p){
-  bindDetailAvant(p);
-  document.querySelector('.detail-tab[data-tab="avis"]').addEventListener("click", () => montrerAvis(p));
-};
 const fetchAvant = window.fetch;
 window.fetch = (u, o) => fetchAvant(typeof u === "string"
   ? u.replace("/avis?id=", "/promo?avis=1&id=").replace(/\/avis$/, "/promo?avis=1")
   : u, o);
-*/
