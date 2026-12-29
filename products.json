@@ -1,27 +1,5 @@
 [
   {
-    "id": 4,
-    "nom": "test option",
-    "image": "images/p4-1798521150102.jpg",
-    "description": "test voir les cliques opérationnel",
-    "options": [
-      {
-        "prix": "20 €",
-        "poids": "2g"
-      },
-      {
-        "prix": "30 €",
-        "poids": "3g"
-      }
-    ],
-    "medias": [
-      {
-        "type": "image",
-        "src": "images/p4-1798521150102.jpg"
-      }
-    ]
-  },
-  {
     "id": 5,
     "nom": "test swip carte",
     "image": "images/p5-1798521173518.jpg",
