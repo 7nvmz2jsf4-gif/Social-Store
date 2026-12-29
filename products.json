@@ -2,14 +2,15 @@
   {
     "id": 1,
     "nom": "test voir si sa saute",
-    "image": "images/p1-1798557296108.jpg",
+    "image": "coming-soon.png.PNG",
     "description": "test pck le bot i saute",
     "options": [
       {
         "prix": "10 €",
         "poids": "10g"
       }
-    ]
+    ],
+    "medias": []
   },
   {
     "id": 2,
