@@ -1134,3 +1134,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.25) !important;
   font-size:28px;font-weight:300;
 }
+#app .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 0;overflow:visible}
+#app .cat-pill{
+  height:50px;padding:0 4px;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;white-space:nowrap;
+  border-radius:999px !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+  background:rgba(255,255,255,.06) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+#app .cat-pill.actif{
+  border-color:#00F0E0 !important;
+  background:linear-gradient(90deg,rgba(0,240,224,.22),rgba(216,60,240,.22)) !important;
+  box-shadow:0 0 12px rgba(0,240,224,.3) !important;
+}
