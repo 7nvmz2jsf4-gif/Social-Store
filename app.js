@@ -1041,3 +1041,14 @@ function precedent(){
   const el = document.querySelector(".carte.active");
   if (el) partir(el, 1, -1);
 }
+
+function afficherFavoris(){
+  const tous = produits;
+  produits = tous.filter(p => favoris.includes(p.id));
+  indexCarte = 0;
+  renderDeck();
+  if (!produits.length)
+    document.getElementById("deck").innerHTML = `<p class="vide">Aucun favori pour l'instant.</p>`;
+  produits = tous;
+  document.querySelector(".deck-zone").scrollIntoView({ behavior: "smooth", block: "center" });
+}
