@@ -2,7 +2,7 @@
   {
     "id": 1,
     "nom": "test voir si sa saute",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p1-1798560211493.jpg",
     "description": "test pck le bot i saute",
     "options": [
       {
@@ -10,7 +10,12 @@
         "poids": "10g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p1-1798560211493.jpg"
+      }
+    ]
   },
   {
     "id": 2,
