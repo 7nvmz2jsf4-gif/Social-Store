@@ -1184,6 +1184,7 @@ bindDetailEvents = function(p){
 
 
 // ====== AVIS PRODUITS ======
+/*
 const styleAvis = document.createElement("style");
 styleAvis.textContent = `
   .avis-form,.avis-un{display:flex;flex-direction:column;gap:8px;padding:12px;margin-bottom:10px;
@@ -1251,3 +1252,4 @@ const fetchAvant = window.fetch;
 window.fetch = (u, o) => fetchAvant(typeof u === "string"
   ? u.replace("/avis?id=", "/promo?avis=1&id=").replace(/\/avis$/, "/promo?avis=1")
   : u, o);
+*/
