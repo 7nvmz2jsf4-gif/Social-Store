@@ -1052,3 +1052,28 @@ function afficherFavoris(){
   produits = tous;
   document.querySelector(".deck-zone").scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
+// ====== NOUVEAUTÉ À LA CARTE ======
+var minuteurNouveau;
+const bindAvant = bindStoreEvents;
+bindStoreEvents = function(hero){
+  bindAvant(hero);
+  clearInterval(minuteurNouveau);
+  const bloc = document.querySelector(".promo");
+  if (!bloc) return;
+  const recents = [...produits].sort((a, b) => b.id - a.id).slice(0, 3);
+  const img = bloc.querySelector(".promo-img img");
+  const points = document.querySelector(".banner-dots");
+  bloc.querySelector(".promo-titre").textContent = "Nouveauté à la Carte";
+  let i = 0;
+  const montrer = () => {
+    const p = recents[i];
+    img.src = p.image;
+    bloc.querySelector(".promo-sub").textContent = p.nom;
+    document.getElementById("heroDecouvrir").onclick = () => afficherFiche(p.id);
+    points.innerHTML = recents.map((_, n) => `<span class="${n === i ? "actif" : ""}"></span>`).join("");
+  };
+  montrer();
+  if (recents.length > 1)
+    minuteurNouveau = setInterval(() => { i = (i + 1) % recents.length; montrer(); }, 4000);
+};
