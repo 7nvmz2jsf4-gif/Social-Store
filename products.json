@@ -10,5 +10,17 @@
         "poids": "10g"
       }
     ]
+  },
+  {
+    "id": 2,
+    "nom": "2ème test",
+    "image": "coming-soon.png.PNG",
+    "description": "miaw",
+    "options": [
+      {
+        "prix": "10 €",
+        "poids": "2"
+      }
+    ]
   }
 ]
