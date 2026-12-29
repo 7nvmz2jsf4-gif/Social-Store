@@ -1077,3 +1077,41 @@ bindStoreEvents = function(hero){
   if (recents.length > 1)
     minuteurNouveau = setInterval(() => { i = (i + 1) % recents.length; montrer(); }, 4000);
 };
+
+// ====== NOUVEAUTÉS EN GRILLE ======
+const styleGrille = document.createElement("style");
+styleGrille.textContent = `
+  .grille{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:20px}
+  .tuile{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:20px;
+    color:#fff;text-align:left;font:inherit;cursor:pointer;min-width:0;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}
+  .tuile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+  .tuile b{font-size:14px;padding:0 4px}
+  .tuile span{font-size:15px;font-weight:800;color:#00F0E0;padding:0 4px}`;
+document.head.appendChild(styleGrille);
+
+const bindAvantGrille = bindStoreEvents;
+bindStoreEvents = function(hero){
+  bindAvantGrille(hero);
+  const zone = document.querySelector(".deck-zone");
+  const grille = document.createElement("div");
+  grille.className = "grille";
+  grille.style.display = "none";
+  zone.before(grille);
+
+  document.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
+    const nouveau = b.dataset.cat === "new";
+    grille.style.display = nouveau ? "grid" : "none";
+    [zone, document.querySelector(".deck-nav"), document.getElementById("points")]
+      .forEach(el => el.style.display = nouveau ? "none" : "");
+    document.querySelector(".section-head h2").textContent = nouveau ? "Nouveautés" : "Nos produits";
+    if (!nouveau) return;
+    grille.innerHTML = [...produits].sort((x, y) => y.id - x.id).slice(0, 8).map(p => `
+      <button class="tuile" data-id="${p.id}">
+        <img src="${esc(p.image)}" alt="">
+        <b>${esc(p.nom)}</b>
+        <span>${esc(optionsDe(p)[0].prix)}</span>
+      </button>`).join("");
+    grille.querySelectorAll(".tuile").forEach(t => t.onclick = () => afficherFiche(Number(t.dataset.id)));
+  }));
+};
