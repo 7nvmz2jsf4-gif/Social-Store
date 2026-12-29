@@ -24,7 +24,7 @@
   {
     "id": 5,
     "nom": "test swip carte",
-    "image": "coming-soon.png.PNG",
+    "image": "images/p5-1798521173518.jpg",
     "description": "test du swipe des cartes",
     "options": [
       {
@@ -32,6 +32,11 @@
         "poids": "10g"
       }
     ],
-    "medias": []
+    "medias": [
+      {
+        "type": "image",
+        "src": "images/p5-1798521173518.jpg"
+      }
+    ]
   }
 ]
