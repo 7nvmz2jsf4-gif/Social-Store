@@ -1186,3 +1186,15 @@ const fetchAvant = window.fetch;
 window.fetch = (u, o) => fetchAvant(typeof u === "string"
   ? u.replace("/avis?id=", "/promo?avis=1&id=").replace(/\/avis$/, "/promo?avis=1")
   : u, o);
+
+
+// ====== FOND CHOISI DEPUIS LE BOT ======
+const styleFond = document.createElement("style");
+styleFond.textContent = `body::before{background:
+  url("${URL_BOT}/promo?fond=1&t=${Date.now()}") center/cover no-repeat,
+  radial-gradient(75% 38% at 0% 5%,rgba(170,0,160,.65),transparent 70%),
+  radial-gradient(75% 38% at 100% 18%,rgba(0,140,135,.6),transparent 70%),
+  radial-gradient(80% 40% at 0% 70%,rgba(0,165,130,.6),transparent 70%),
+  radial-gradient(80% 40% at 90% 95%,rgba(125,30,190,.7),transparent 70%),
+  #02050d !important}`;
+document.head.appendChild(styleFond);
