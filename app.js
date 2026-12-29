@@ -3,7 +3,7 @@ const NOM_BOUTIQUE = "Dr Family";
 const SOUS_NOM = "Boutique officielle";
 const PSEUDO_TELEGRAM = "social04sav";
 const MIN_LIVRAISON = 50;
-const LOGO = "logo médecin.PNG";
+const LOGO = "logemedecinfamily.PNG";
 const URL_BOT = "https://social-bot.f4bp9h484k.workers.dev";
 // ====================
 
